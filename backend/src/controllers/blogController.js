@@ -5,6 +5,9 @@ import asyncHandler from "../utils/asyncHandler.js";
 import { uploadToCloudinary } from "../utils/cloudinaryUpload.js";
 
 export const createBlog = asyncHandler(async (req, res) => {
+  if (req.user?.role !== "Admin") {
+    throw new ApiError(403, "Only admins can create blogs");
+  }
   const { title, content, category } = req.body;
   const author = req.user._id;
 
@@ -59,6 +62,9 @@ export const getBlog = asyncHandler(async (req, res) => {
 });
 
 export const updateBlog = asyncHandler(async (req, res) => {
+  if (req.user?.role !== "Admin") {
+    throw new ApiError(403, "Only admins can update blogs");
+  }
   const { blogId } = req.params;
 
   const blog = await Blog.findById(blogId);
@@ -96,6 +102,9 @@ export const updateBlog = asyncHandler(async (req, res) => {
 });
 
 export const deleteBlog = asyncHandler(async (req, res) => {
+  if (req.user?.role !== "Admin") {
+    throw new ApiError(403, "Only admins can delete blogs");
+  }
   const { blogId } = req.params;
   const blog = await Blog.findById(blogId);
   if (!blog) {

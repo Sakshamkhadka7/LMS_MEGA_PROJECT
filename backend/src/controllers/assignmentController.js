@@ -5,14 +5,22 @@ import ApiError from "../utils/apiError.js";
 import ApiResponse from "../utils/apiSuccess.js";
 import asyncHandler from "../utils/asyncHandler.js";
 import { uploadToCloudinary } from "../utils/cloudinaryUpload.js";
+import mongoose from "mongoose";
 
 export const createAssignment = asyncHandler(async (req, res) => {
   const courseId = req.params.id;
   const role = req.user.role;
   const instructorId = req.user._id;
 
-  if (role != "Instructor") {
+  if (role !== "Instructor" && role !== "Admin") {
     throw new ApiError(401, "Not authorized to access this");
+  }
+
+  const courseFilter = { _id: courseId, isDeleted: false };
+  if (role === "Instructor") courseFilter.instructor = instructorId;
+  const course = await Course.findOne(courseFilter).select("_id");
+  if (!course) {
+    throw new ApiError(403, "You can only create assignments for your own courses");
   }
 
   const { title, description, deadline } = req.body;
@@ -54,8 +62,8 @@ export const createAssignment = asyncHandler(async (req, res) => {
 export const getAssignmentByCourse = asyncHandler(async (req, res) => {
   const courseId = req.params.id;
 
-  if (!courseId) {
-    throw new ApiError(401, "Id couldnot found");
+  if (!mongoose.Types.ObjectId.isValid(courseId)) {
+    throw new ApiError(400, "Invalid course ID");
   }
 
   const course = await Course.findOne({
@@ -65,6 +73,15 @@ export const getAssignmentByCourse = asyncHandler(async (req, res) => {
 
   if (!course) {
     throw new ApiError(404, "Course not found or deleted");
+  }
+
+  const isAdmin = req.user.role === "Admin";
+  const isInstructorOwner = req.user.role === "Instructor" && course.instructor &&
+    course.instructor.toString() === req.user._id.toString();
+  const isEnrolledStudent = req.user.role === "Student" &&
+    req.user.enrolledCourses.some((id) => id.toString() === courseId);
+  if (!isAdmin && !isInstructorOwner && !isEnrolledStudent) {
+    throw new ApiError(403, "Enroll in this course to view its assignments");
   }
 
   const assignmentCourse = await Assignment.find({
@@ -129,8 +146,23 @@ export const assignmentSubmission = asyncHandler(async (req, res) => {
   const { courseId, comment } = req.body;
   const studentId = req.user._id;
 
+  if (req.user.role !== "Student") {
+    throw new ApiError(403, "Only students can submit assignments");
+  }
+
   if (!courseId || !studentId) {
     throw new ApiError(401, "Id couldnot found");
+  }
+
+  const [assignment, student] = await Promise.all([
+    Assignment.findOne({ _id: assignmentId, course: courseId }),
+    Student.findById(studentId).select("enrolledCourses"),
+  ]);
+  if (!assignment) {
+    throw new ApiError(404, "Assignment not found in this course");
+  }
+  if (!student?.enrolledCourses.some((id) => id.toString() === String(courseId))) {
+    throw new ApiError(403, "Student is not enrolled in this course");
   }
 
   if (!comment) {
@@ -216,10 +248,17 @@ export const deleteAssignment = asyncHandler(async (req, res) => {
     throw new ApiError(401, "Id ouldnot found");
   }
 
-  const assignment = await Assignment.findByIdAndDelete(assignmentId);
+  const assignment = await Assignment.findById(assignmentId);
   if (!assignment) {
     throw new ApiError(401, "No assigmnet found");
   }
+  const course = await Course.findById(assignment.course).select("instructor");
+  const isOwner = req.user.role === "Instructor" && course?.instructor &&
+    course.instructor.toString() === req.user._id.toString();
+  if (req.user.role !== "Admin" && !isOwner) {
+    throw new ApiError(403, "You can only delete assignments from your own courses");
+  }
+  await assignment.deleteOne();
   return res
     .status(200)
     .json(new ApiResponse(200, "Assignment deleted successfully"));
@@ -312,11 +351,24 @@ export const SubmittedAssignmentForInstructor = asyncHandler(
 export const instructorFeedBack = asyncHandler(async (req, res) => {
   const submissionId = req.params.id;
   const { feedback, score } = req.body;
-  console.log(feedback, score);
 
   const submission = await AssignmentSubmission.findById(submissionId);
-  if (!submissionId) {
+  if (!submission) {
     throw new ApiError(401, "No submission found");
+  }
+
+  if (req.user.role !== "Instructor" && req.user.role !== "Admin") {
+    throw new ApiError(403, "Only instructors and admins can review submissions");
+  }
+
+  const course = await Course.findById(submission.courses).select("instructor");
+  const isOwner = req.user.role === "Instructor" && course?.instructor &&
+    course.instructor.toString() === req.user._id.toString();
+  if (req.user.role !== "Admin" && !isOwner) {
+    throw new ApiError(403, "You can only review submissions for your own courses");
+  }
+  if (score !== undefined && (!Number.isFinite(Number(score)) || Number(score) < 0 || Number(score) > 100)) {
+    throw new ApiError(400, "Score must be between 0 and 100");
   }
 
   submission.status = "Reviewed";

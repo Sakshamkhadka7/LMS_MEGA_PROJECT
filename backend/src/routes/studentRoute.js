@@ -1,5 +1,4 @@
 import express from "express";
-import upload from "../middleware/upload.js";
 import {
   activateStudent,
   addInstructor,
@@ -15,13 +14,15 @@ import {
 import userMiddleware from "../middleware/authMiddleware.js";
 import { enrolledCourse } from "../controllers/courseController.js";
 import uploadCloudinary from "../middleware/uploadMiddleware.js";
+import rateLimit from "../middleware/rateLimit.js";
 
 const studentRoute = express.Router();
 
 
 
-studentRoute.post("/register", uploadCloudinary.single("avatar"), registerStudent);
-studentRoute.post("/login", login);
+const authRateLimit = rateLimit({ windowMs: 15 * 60 * 1000, max: 10, message: "Too many authentication attempts. Please try again later." });
+studentRoute.post("/register", authRateLimit, uploadCloudinary.image.single("avatar"), registerStudent);
+studentRoute.post("/login", authRateLimit, login);
 studentRoute.get("/logout", userMiddleware, logout);
 studentRoute.get("/getMe", userMiddleware, getMe);
 studentRoute.get("/getAllUsers",userMiddleware,getAllUsers);
@@ -30,7 +31,7 @@ studentRoute.post("/enrolledCourse/:courseId",userMiddleware,enrolledCourse);
 studentRoute.get("/getInstructor",getInstructor);
 studentRoute.patch("/deleteUser/:id",userMiddleware,deleteStudent)
 studentRoute.patch("/activate/:id",userMiddleware,activateStudent)
-studentRoute.post("/addInstructor", uploadCloudinary.single("avatar"),userMiddleware, addInstructor);
+studentRoute.post("/addInstructor", userMiddleware, uploadCloudinary.image.single("avatar"), addInstructor);
 
 
 export default studentRoute;

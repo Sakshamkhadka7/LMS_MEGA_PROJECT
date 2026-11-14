@@ -9,7 +9,17 @@ const userMiddleware = async (req, res, next) => {
     throw new ApiError(401, "Cookies not found please register or login first");
   }
 
-  const verifyCookie = jwt.verify(token, process.env.ACCESS_TOKEN);
+  let verifyCookie;
+  try {
+    verifyCookie = jwt.verify(token, process.env.ACCESS_TOKEN, {
+      algorithms: ["HS256"],
+    });
+  } catch (error) {
+    if (error.name === "TokenExpiredError" || error.name === "JsonWebTokenError") {
+      throw new ApiError(401, "Invalid or expired access token");
+    }
+    throw error;
+  }
   if (!verifyCookie) {
     throw new ApiError(401, "Cookies not matched");
   }
@@ -20,6 +30,9 @@ const userMiddleware = async (req, res, next) => {
 
   if (!user) {
     throw new ApiError(401, "User not found by cookies");
+  }
+  if (!user.isActive) {
+    throw new ApiError(401, "Account is deactivated");
   }
 
   req.user = user;

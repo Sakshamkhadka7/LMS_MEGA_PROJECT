@@ -16,6 +16,8 @@ import cors from "cors";
 import DemoRouter from "./src/routes/demoRoute.js";
 import contactRouter from "./src/routes/contactRoute.js";
 import errorHandler from "./src/middleware/errorMiddleware.js";
+import portalOrigins from "./src/config/portalOrigins.js";
+import trustedOriginMiddleware from "./src/middleware/trustedOriginMiddleware.js";
 
 const app = express();
 
@@ -23,21 +25,14 @@ const PORT = process.env.PORT;
 app.use(express.json());
 app.use(
   cors({
-    origin: [
-      "http://localhost:5173",
-      "http://localhost:5174",
-      "http://localhost:5175",
-      "http://localhost:5176",
-      "https://it-institution-frontend-7g7s.vercel.app",
-      "https://it-admin-ukji.vercel.app",
-      "https://it-institution-instructor-ppox.vercel.app",
-      "https://it-institution-student-n8ak.vercel.app",
-    ],
+    origin: portalOrigins.all,
     credentials: true,
+    allowedHeaders: ["Content-Type", "X-LMS-Portal"],
   }),
 );
 
 app.use(cookieParser());
+app.use(trustedOriginMiddleware);
 
 app.use("/image", express.static("public/images"));
 
@@ -48,7 +43,8 @@ connectDb()
     });
   })
   .catch((err) => {
-    console.log("Mongo db connection error", err);
+    console.error("MongoDB connection failed; the server was not started.", err.message);
+    process.exitCode = 1;
   });
 
 app.use("/api/v1/student", studentRoute);

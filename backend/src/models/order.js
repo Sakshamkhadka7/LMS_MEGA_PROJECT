@@ -31,7 +31,22 @@ const orderSchema = new mongoose.Schema(
     transactionUuid:{
       type:String,
       unique:true
-    }
+    },
+    subtotal: {
+      type: Number,
+      min: 0,
+    },
+    serviceCharge: {
+      type: Number,
+      min: 0,
+    },
+    totalAmount: {
+      type: Number,
+      min: 0,
+    },
+    providerReference: {
+      type: String,
+    },
   },
   {
     timestamps: true,

@@ -4,8 +4,8 @@ import userMiddleware from "../middleware/authMiddleware.js";
 
 const certifcateRoute=express.Router();
 
-certifcateRoute.post("/createCertificate/:studentId/:courseId",createCertificate);
+certifcateRoute.post("/createCertificate/:studentId/:courseId",userMiddleware,createCertificate);
 certifcateRoute.get("/getCertificate",userMiddleware,getMyCertificate);
-certifcateRoute.get("/getAllCertificate",getAllCertificate);
+certifcateRoute.get("/getAllCertificate",userMiddleware,getAllCertificate);
 
 export default certifcateRoute;

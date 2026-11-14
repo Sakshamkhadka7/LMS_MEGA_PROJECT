@@ -15,7 +15,6 @@ import {
   updateCourse,
   updateLecture,
 } from "../controllers/courseController.js";
-import upload from "../middleware/upload.js";
 import uploadCloudinary from "../middleware/uploadMiddleware.js";
 
 const courseRoute = express.Router();
@@ -23,7 +22,7 @@ const courseRoute = express.Router();
 courseRoute.post(
   "/createCourse",
   userMiddleware,
-  uploadCloudinary.single("courseImage"),
+  uploadCloudinary.image.single("courseImage"),
   createCourse,
 );
 courseRoute.post("/enrolledCourse/:courseId", userMiddleware, enrolledCourse);
@@ -33,7 +32,7 @@ courseRoute.get("/getCourse", getCourse);
 courseRoute.put(
   "/updateCourse/:id",
   userMiddleware,
-  uploadCloudinary.single("courseImage"),
+  uploadCloudinary.image.single("courseImage"),
   updateCourse,
 );
 courseRoute.delete("/deleteCourse/:id", userMiddleware, deleteCourse);
@@ -41,7 +40,7 @@ courseRoute.get("/getInstructorCourse", userMiddleware, getInstructorCourse);
 courseRoute.post(
   "/add-lecture/:courseId",
   userMiddleware,
-  uploadCloudinary.single("video"),
+  uploadCloudinary.video.single("video"),
   addLecture,
 );
 
@@ -56,7 +55,7 @@ courseRoute.get("/getInstructorLectures",userMiddleware,getInstructorLectures)
 courseRoute.put(
   "/updateLecture/:lectureId",
   userMiddleware,
-  uploadCloudinary.single("video"),
+  uploadCloudinary.video.single("video"),
   updateLecture
 );
 

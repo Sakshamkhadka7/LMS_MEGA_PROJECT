@@ -2,10 +2,24 @@ import Demo from "../models/demo.js";
 import ApiError from "../utils/apiError.js";
 import ApiResponse from "../utils/apiSuccess.js";
 import asyncHandler from "../utils/asyncHandler.js";
+import mongoose from "mongoose";
+import Course from "../models/course.js";
+
+const ALL_SLOTS = ["10:00 AM", "2:00 PM", "4:00 PM"];
 
 export const bookDemo = asyncHandler(async (req, res) => {
   const userId = req.user._id;
   const { courses, date, timeSlot } = req.body;
+
+  if (
+    !mongoose.isValidObjectId(courses) ||
+    typeof date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
+    !ALL_SLOTS.includes(timeSlot)
+  ) {
+    throw new ApiError(400, "Invalid demo booking details");
+  }
+  const course = await Course.findOne({ _id: courses, isDeleted: false }).select("_id");
+  if (!course) throw new ApiError(404, "Course not found");
 
   const alreadyBooked = await Demo.findOne({
     userId,
@@ -41,11 +55,8 @@ export const bookDemo = asyncHandler(async (req, res) => {
     .json(new ApiResponse(200, "Demo booked successfully", booking));
 });
 
-const ALL_SLOTS = ["10:00 AM", "2:00 PM", "4:00 PM"];
-
 export const getAvailableSlot = asyncHandler(async (req, res) => {
   const courseId = req.params.id;
-  console.log("CourseId",courseId);
   const {date} = req.query;
   if (!date) {
     return res
@@ -70,8 +81,5 @@ export const getAllDemo = asyncHandler(async (req, res) => {
     throw new ApiError(401, "Unauthorized to access");
   }
   const allDemo = await Demo.find();
-  if (!allDemo) {
-    throw new ApiError(401, "No demo founds");
-  }
-  return res.status(200).json(200, "All demo fetched", allDemo);
+  return res.status(200).json(new ApiResponse(200, "All demo fetched", allDemo));
 });

@@ -11,18 +11,14 @@ const generateAccessAndRefreshToken = async (userId) => {
     if (!user) {
       throw new ApiError(404, "User Not Found");
     }
-    console.log(user);
     const accessToken = user.generateAccessToken();
     const refreshToken = user.generateRefreshToken();
-    console.log(accessToken);
-    console.log(refreshToken);
     user.refreshToken = refreshToken;
 
     await user.save({ validateBeforeSave: false });
 
     return { accessToken, refreshToken };
   } catch (error) {
-    console.log("eroor", error);
     throw new ApiError(500, "Error occured in a generateAccessAndRefreshToken");
   }
 };
@@ -184,15 +180,11 @@ export const login = asyncHandler(async (req, res) => {
   const user = await Student.findOne({ email });
 
   if (!user) {
-    throw new ApiError(404, "User could not be found");
+    throw new ApiError(401, "Invalid email or password");
   }
 
- 
   if (role && user.role !== role) {
-    throw new ApiError(
-      403,
-      `Access denied. Only ${role} can login here`
-    );
+    throw new ApiError(401, "Invalid email or password");
   }
 
   if (!user.isActive) {
@@ -205,7 +197,7 @@ export const login = asyncHandler(async (req, res) => {
   const isCorrectPassword = await user.isPasswordCorrect(password);
 
   if (!isCorrectPassword) {
-    throw new ApiError(400, "Incorrect password");
+    throw new ApiError(401, "Invalid email or password");
   }
 
   const { accessToken, refreshToken } =
@@ -300,14 +292,14 @@ export const getAllUsers = asyncHandler(async (req, res) => {
         "There is no courses assigned to this instructor",
       );
     }
-    console.log(courses);
 
     const courseId = courses.map((course) => course._id.toString());
-  const students = await Student.find({
+    const students = await Student.find({
   role: "Student",
   isActive: true, 
   enrolledCourses: { $in: courseId },
-}).populate("enrolledCourses");
+}).select("fullName email phone role avatar qualification enrolledCourses")
+  .populate("enrolledCourses");
 
     const filteredStudents = students.map((student) => {
       const filteredCourses = student.enrolledCourses.filter((courses) =>
@@ -334,7 +326,9 @@ export const getAllUsers = asyncHandler(async (req, res) => {
   }
 
   if (role == "Admin") {
-    const user = await Student.find().select("-password");
+    const user = await Student.find().select(
+      "fullName email phone role avatar qualification enrolledCourses isActive createdAt updatedAt",
+    );
     if (!user) {
       throw new ApiError(404, "No Admin found");
     }
@@ -381,7 +375,12 @@ export const updateUser = asyncHandler(async (req, res) => {
 });
 
 export const getStudent = asyncHandler(async (req, res) => {
-  const user = await Student.find({ role: "Student" }).populate(
+  if (req.user.role !== "Admin") {
+    throw new ApiError(403, "Only admins can view the student directory");
+  }
+  const user = await Student.find({ role: "Student" }).select(
+    "fullName email phone role avatar qualification enrolledCourses isActive",
+  ).populate(
     "enrolledCourses",
   );
 
@@ -396,6 +395,9 @@ export const getStudent = asyncHandler(async (req, res) => {
 
 
 export const deleteStudent = asyncHandler(async (req, res) => {
+  if (req.user.role !== "Admin") {
+    throw new ApiError(403, "Only admins can deactivate users");
+  }
   const studentId = req.params.id;
 
   // CHECK STUDENT
@@ -432,6 +434,9 @@ export const deleteStudent = asyncHandler(async (req, res) => {
 });
 
 export const activateStudent = asyncHandler(async (req, res) => {
+  if (req.user.role !== "Admin") {
+    throw new ApiError(403, "Only admins can activate users");
+  }
   const userId = req.params.id;
 
   const user = await Student.findById(userId);
@@ -536,7 +541,9 @@ export const addInstructor = asyncHandler(async (req, res) => {
   );
 });
 export const getInstructor = asyncHandler(async (req, res) => {
-  const user = await Student.find({ role: "Instructor" });
+  const user = await Student.find({ role: "Instructor", isActive: true }).select(
+    "fullName role avatar qualification email phone",
+  );
 
   if (!user) {
     throw new ApiError(404, "No instructor found");

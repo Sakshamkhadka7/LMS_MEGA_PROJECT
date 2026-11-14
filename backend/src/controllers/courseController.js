@@ -2,14 +2,15 @@ import cloudinary from "../config/cloudinary.js";
 import Course from "../models/course.js";
 import Lecture from "../models/lecture.js";
 import Student from "../models/student.js";
+import Order from "../models/order.js";
 import ApiError from "../utils/apiError.js";
 import ApiResponse from "../utils/apiSuccess.js";
 import asyncHandler from "../utils/asyncHandler.js";
 import { uploadToCloudinary } from "../utils/cloudinaryUpload.js";
-import { getStudentProgress } from "./progressController.js";
 import { uploadVideoToCloudinary } from "./videoController.js";
 
 import streamifier from "streamifier";
+import mongoose from "mongoose";
 
 export const createCourse = asyncHandler(async (req, res) => {
   const instructor = req.user.role;
@@ -42,7 +43,7 @@ export const createCourse = asyncHandler(async (req, res) => {
   } else if (typeof syllabus === "string") {
     try {
       parsedSyllabus = JSON.parse(syllabus);
-    } catch (error) {
+    } catch {
       throw new ApiError(400, "Invalid syllabus format");
     }
   }
@@ -116,6 +117,12 @@ export const updateCourse = asyncHandler(async (req, res) => {
   if (!courseExist) {
     throw new ApiError(401, "Course doesnot exists");
   }
+  if (
+    role === "Instructor" &&
+    (!courseExist.instructor || courseExist.instructor.toString() !== req.user._id.toString())
+  ) {
+    throw new ApiError(403, "You can only update your own courses");
+  }
 
   const {
     title,
@@ -129,20 +136,26 @@ export const updateCourse = asyncHandler(async (req, res) => {
 
   let parsedSyllabus = [];
 
+  let hasSyllabus = false;
   if (req.body.syllabus) {
-    parsedSyllabus = JSON.parse(req.body.syllabus);
+    try {
+      parsedSyllabus = JSON.parse(req.body.syllabus);
+      hasSyllabus = true;
+    } catch {
+      throw new ApiError(400, "Invalid syllabus format");
+    }
   }
 
   const updateData = {
     title,
     description,
-    syllabus: parsedSyllabus,
     duration,
     fee,
     level,
     enrollmentDeadline,
     prerequisites,
   };
+  if (hasSyllabus) updateData.syllabus = parsedSyllabus;
 
   if (req.file) {
     const uploadResult = await uploadToCloudinary(
@@ -210,6 +223,12 @@ export const deleteCourse = asyncHandler(async (req, res) => {
 
   if (!course) {
     throw new ApiError(404, "Course not found");
+  }
+  if (
+    role === "Instructor" &&
+    (!course.instructor || course.instructor.toString() !== req.user._id.toString())
+  ) {
+    throw new ApiError(403, "You can only delete your own courses");
   }
 
   course.isDeleted = true;
@@ -285,12 +304,15 @@ export const getInstructorCourse = asyncHandler(async (req, res) => {
 });
 
 export const getCourse = asyncHandler(async (req, res) => {
-  const courseId = req.params;
+  const courseId = req.query.id;
+  if (!mongoose.isValidObjectId(courseId)) {
+    throw new ApiError(400, "A valid course id is required");
+  }
   const course = await Course.findById(courseId);
   if (!course) {
-    throw new ApiError(401, "No course found");
+    throw new ApiError(404, "No course found");
   }
-  return res.status.json(
+  return res.status(200).json(
     new ApiResponse(200, "Course fetched successfully", course),
   );
 });
@@ -379,6 +401,7 @@ export const getMyCourse = asyncHandler(async (req, res) => {
 
 export const addLecture = asyncHandler(async (req, res) => {
   const instructorId = req.user._id;
+  const role = req.user.role;
 
   const { courseId } = req.params;
 
@@ -392,7 +415,10 @@ export const addLecture = asyncHandler(async (req, res) => {
     });
   }
 
-  if (course.instructor.toString() !== instructorId.toString()) {
+  if (
+    role !== "Admin" &&
+    (role !== "Instructor" || !course.instructor || course.instructor.toString() !== instructorId.toString())
+  ) {
     return res.status(403).json({
       message: "Unauthorized",
     });
@@ -442,20 +468,21 @@ export const getSingleCourseWithLectures = asyncHandler(async (req, res) => {
     path: "instructor",
     select: "fullName email",
   });
-  console.log(course);
-
   if (!course) {
     throw new ApiError(404, "Course not found");
   }
-
+  const isAdmin = req.user.role === "Admin";
+  const isInstructorOwner = req.user.role === "Instructor" &&
+    course.instructor?._id?.toString() === req.user._id.toString();
+  const isEnrolledStudent = req.user.role === "Student" &&
+    req.user.enrolledCourses.some((id) => id.toString() === courseId);
+  if (!isAdmin && !isInstructorOwner && !isEnrolledStudent) {
+    throw new ApiError(403, "Enroll in this course to view its lectures");
+  }
   const lectures = await Lecture.find({
     course: courseId,
     isDeleted: false,
-  }).sort({
-    lectureOrder: 1,
-  });
-  console.log(lectures);
-
+  }).sort({ lectureOrder: 1 });
  return res.status(200).json({ success: true, course, lectures, });
 });
 
@@ -466,6 +493,13 @@ export const deleteLecture = asyncHandler(async (req, res) => {
 
   if (!lecture) {
     throw new ApiError(404, "Lecture not found");
+  }
+
+  const course = await Course.findById(lecture.course).select("instructor");
+  const isOwner = req.user.role === "Instructor" && course &&
+    course.instructor.toString() === req.user._id.toString();
+  if (req.user.role !== "Admin" && !isOwner) {
+    throw new ApiError(403, "You can only delete lectures from your own courses");
   }
 
   lecture.isDeleted = true;
@@ -544,7 +578,7 @@ export const updateLecture = asyncHandler(async (req, res) => {
 
   const role = req.user.role;
 
-  if (role !== "Instructor") {
+  if (role !== "Instructor" && role !== "Admin") {
     throw new ApiError(401, "Unauthorized to access");
   }
 
@@ -557,7 +591,9 @@ export const updateLecture = asyncHandler(async (req, res) => {
     throw new ApiError(404, "Lecture not found");
   }
 
-  if (lecture.createdBy.toString() !== instructorId.toString()) {
+  const lectureCourse = await Course.findById(lecture.course).select("instructor");
+  if (role === "Instructor" &&
+    (!lectureCourse?.instructor || lectureCourse.instructor.toString() !== instructorId.toString())) {
     throw new ApiError(403, "You can only update your own lectures");
   }
 
@@ -609,9 +645,15 @@ export const updateLecture = asyncHandler(async (req, res) => {
 });
 
 export const enrolledCourse = asyncHandler(async (req, res) => {
+  if (req.user.role !== "Student") {
+    throw new ApiError(403, "Only students can enroll in courses");
+  }
   const userId = req.user._id;
 
   const courseId = req.params.courseId;
+  if (!mongoose.Types.ObjectId.isValid(courseId)) {
+    throw new ApiError(400, "Invalid course ID");
+  }
 
   const course = await Course.findOne({
     _id: courseId,
@@ -628,7 +670,17 @@ export const enrolledCourse = asyncHandler(async (req, res) => {
     throw new ApiError(401, "User couldnot found");
   }
 
-  if (user.enrolledCourses.includes(courseId)) {
+  const paidOrder = await Order.findOne({
+    user: userId,
+    paymentStatus: "COMPLETE",
+    "course.coursesId": courseId,
+  });
+
+  if (!paidOrder) {
+    throw new ApiError(403, "A completed payment is required to enroll");
+  }
+
+  if (user.enrolledCourses.some((id) => id.toString() === courseId)) {
     return res
       .status(200)
       .json(new ApiResponse(200, "User already enrolled in this course"));

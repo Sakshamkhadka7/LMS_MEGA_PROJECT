@@ -10,7 +10,6 @@ import {
   instructorFeedBack,
   SubmittedAssignmentForInstructor,
 } from "../controllers/assignmentController.js";
-import upload from "../middleware/upload.js";
 import uploadCloudinary from "../middleware/uploadMiddleware.js";
 
 
@@ -22,15 +21,15 @@ const assigmentRouter = express.Router();
 assigmentRouter.post(
   "/createAssignment/:id",
   userMiddleware,
-  uploadCloudinary.single("fileUrl"),
+  uploadCloudinary.document.single("fileUrl"),
   createAssignment,
 );
-assigmentRouter.get("/getCourse/:id", getAssignmentByCourse);
+assigmentRouter.get("/getCourse/:id", userMiddleware, getAssignmentByCourse);
 assigmentRouter.get("/getInstructorAssignment",userMiddleware,getInstructorAssignment);
 assigmentRouter.post(
   "/assignmentSubmission/:id",
   userMiddleware,
-  uploadCloudinary.single("submittedFile"),
+  uploadCloudinary.document.single("submittedFile"),
   assignmentSubmission,
 );
 assigmentRouter.get("/getSubmittedAssigment", userMiddleware, getSubmittedAssignments);

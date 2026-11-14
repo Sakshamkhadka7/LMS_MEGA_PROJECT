@@ -13,14 +13,10 @@ const progressRouter = express.Router();
 progressRouter.get("/my/:courseId", userMiddleware, getMyProgress);
 progressRouter.get(
   "/getStudentProgress/:courseId/:studentId",
+  userMiddleware,
   getStudentProgress,
 );
 progressRouter.post("/video/progress", userMiddleware, updateVideoProgress);
-progressRouter.get(
-  "/getProgressVideo/:courseId",
-  userMiddleware,
-  getMyProgressVideo,
-);
 progressRouter.get(
   "/student-video-progress/:courseId/:studentId",
   userMiddleware,

@@ -14,7 +14,6 @@ export const createJob = asyncHandler(async (req, res) => {
   if (!title || !company || !location || !position || !description) {
     throw new ApiError(400, "All fields are mandatory");
   }
-  console.log(req.body);
 
   const jobExists = await Job.find({
     title: title,

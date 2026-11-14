@@ -6,15 +6,21 @@ import asyncHandler from "../utils/asyncHandler.js";
 export const createContact = asyncHandler(async (req, res) => {
   const { name, email, purpose, message } = req.body;
 
-  if (!name || !email || !purpose || !message) {
-    throw new ApiError(401, "All fields are required");
+  if (
+    typeof name !== "string" || name.trim().length < 2 || name.length > 120 ||
+    typeof email !== "string" || email.length > 254 ||
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
+    typeof purpose !== "string" || purpose.trim().length < 2 || purpose.length > 120 ||
+    typeof message !== "string" || message.trim().length < 5 || message.length > 5000
+  ) {
+    throw new ApiError(400, "Please provide valid contact details");
   }
 
-  const contact = await Contact.create({
-    name,
-    email,
-    purpose,
-    message,
+  await Contact.create({
+    name: name.trim(),
+    email: email.trim().toLowerCase(),
+    purpose: purpose.trim(),
+    message: message.trim(),
   });
 
   return res
@@ -23,6 +29,9 @@ export const createContact = asyncHandler(async (req, res) => {
 });
 
 export const getContact = asyncHandler(async (req, res) => {
+  if (req.user?.role !== "Admin") {
+    throw new ApiError(403, "Only admins can view contact submissions");
+  }
   const contact = await Contact.find();
 
   if (!contact || contact.length === 0) {
