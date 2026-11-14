@@ -15,6 +15,7 @@ import { motion } from "framer-motion";
 import { CartContext } from "../context/AddToCart";
 import { UserContext } from "../context/UserProvider";
 import { toast } from "react-toastify";
+import cloudinaryImage from "../utils/cloudinaryImage";
 
 const Loading = lazy(() => import("../components/Loading"));
 
@@ -195,9 +196,11 @@ const Courses = () => {
             >
               
               <motion.img
-                src={item.thumbnail}
+                src={cloudinaryImage(item.thumbnail, 600)}
                 alt={item.title}
                 className="w-full h-44 object-cover"
+                loading="lazy"
+                decoding="async"
                 whileHover={{ scale: 1.1 }}
                 transition={{ duration: 0.4 }}
               />

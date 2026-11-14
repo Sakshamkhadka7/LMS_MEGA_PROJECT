@@ -2,6 +2,7 @@ import React, { lazy, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { motion } from "framer-motion";
+import cloudinaryImage from "../utils/cloudinaryImage";
 
 const Loading=lazy(()=> import("../components/Loading"));
 
@@ -103,9 +104,11 @@ const Blogs = () => {
               {/* IMAGE */}
               {blog.image && (
                 <img
-                  src={blog.image}
+                  src={cloudinaryImage(blog.image, 700)}
                   alt={blog.title}
                   className="w-full h-48 object-cover"
+                  loading="lazy"
+                  decoding="async"
                 />
               )}
 

@@ -3,6 +3,7 @@ import { FaArrowCircleRight } from "react-icons/fa";
 import { useLocation, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { motion } from "framer-motion";
+import cloudinaryImage from "../utils/cloudinaryImage";
 
 // const API = "http://localhost:3001";
 const API = import.meta.env.VITE_API_URL;
@@ -163,9 +164,11 @@ const CourseDetails = () => {
           <motion.img
             whileHover={{ scale: 1.05, rotate: 1 }}
             transition={{ type: "spring", stiffness: 120 }}
-            src={state.thumbnail}
+            src={cloudinaryImage(state.thumbnail, 900)}
             alt={state.title}
             className="w-full max-w-md rounded-2xl shadow-lg"
+            fetchPriority="high"
+            decoding="async"
           />
         </motion.div>
 

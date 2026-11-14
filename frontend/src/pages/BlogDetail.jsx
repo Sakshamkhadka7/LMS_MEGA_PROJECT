@@ -1,8 +1,7 @@
 import React from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { FaArrowLeft } from "react-icons/fa";
-
-const API = import.meta.env.VITE_API_URL;
+import cloudinaryImage from "../utils/cloudinaryImage";
 
 
 const BlogDetail = () => {
@@ -36,9 +35,11 @@ const BlogDetail = () => {
         {/* 🔷 Image */}
         {state.image && (
           <img
-            src={`${API}/image/${state.image}`}
+            src={cloudinaryImage(state.image, 1200)}
             alt={state.title}
             className="w-full h-72 object-cover"
+            fetchPriority="high"
+            decoding="async"
           />
         )}
 

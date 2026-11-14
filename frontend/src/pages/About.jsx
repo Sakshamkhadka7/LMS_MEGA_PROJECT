@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { Users, GraduationCap, Globe, Briefcase } from "lucide-react";
 import { NavLink } from "react-router-dom";
 import { toast } from "react-toastify";
+import cloudinaryImage from "../utils/cloudinaryImage";
 
 const partners = ["Microsoft", "Cisco", "AWS", "Google Cloud"];
 
@@ -207,7 +208,13 @@ const About = () => {
                 whileHover={{ scale: 1.05 }}
                 className="bg-white/5 border border-white/10 rounded-3xl overflow-hidden"
               >
-                <img src={inst.avatar} className="w-full h-72 object-cover" />
+                <img
+                  src={cloudinaryImage(inst.avatar, 600)}
+                  alt={inst.fullName}
+                  loading="lazy"
+                  decoding="async"
+                  className="w-full h-72 object-cover"
+                />
 
                 <div className="p-6 bg-white/10 backdrop-blur-xl border border-white/20 rounded-3xl shadow-2xl hover:scale-[1.02] transition-all duration-300">
                   <div className="flex items-center gap-4 mb-6">

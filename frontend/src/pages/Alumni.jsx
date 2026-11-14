@@ -7,6 +7,7 @@ import "swiper/css";
 import "swiper/css/navigation";
 import "swiper/css/pagination";
 import { toast } from "react-toastify";
+import cloudinaryImage from "../utils/cloudinaryImage";
 
 const API = import.meta.env.VITE_API_URL;
 // const API = "http://localhost:3001";
@@ -18,9 +19,10 @@ const ReviewCard = memo(({ rev }) => {
     <div className="relative w-full h-56 rounded-xl overflow-hidden shadow-md group">
 
       <img
-        src={rev.photo}
+        src={cloudinaryImage(rev.photo, 500)}
         alt="review"
         loading="lazy"
+        decoding="async"
         className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
       />
 

@@ -6,6 +6,7 @@ import { UserContext } from "../context/UserProvider";
 import { toast } from "react-toastify";
 import { FiShoppingCart } from "react-icons/fi";
 import { CartContext } from "../context/AddToCart";
+import cloudinaryImage from "../utils/cloudinaryImage";
 
 const API = import.meta.env.VITE_API_URL;
 // const API = "http://localhost:3001";
@@ -122,8 +123,9 @@ const Header = () => {
             <div>
               <img
                 className="rounded-full w-10 h-10"
-                src={user?.avatar}
+                src={cloudinaryImage(user?.avatar, 96)}
                 alt="profile"
+                decoding="async"
               />
             </div>
           ) : (
@@ -230,8 +232,9 @@ const Header = () => {
             >
               <img
                 className="rounded-full w-10 h-10"
-                src={user?.avatar}
+                src={cloudinaryImage(user?.avatar, 96)}
                 alt="profile"
+                decoding="async"
               />
             </div>
           ) : (
