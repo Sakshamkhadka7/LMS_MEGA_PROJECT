@@ -74,7 +74,7 @@ const AddInstructor = () => {
 
     setFormData((prev) => ({
       ...prev,
-      [name]: files ? files[0] : value,
+      [name]: files ? files[0] : value, 
     }));
   };
 

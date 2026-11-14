@@ -4,7 +4,7 @@ import streamifier from "streamifier";
 export const uploadToCloudinary = (
   fileBuffer,
   folder,
-  resourceType = "auto"
+  resourceType = "auto",
 ) => {
   return new Promise((resolve, reject) => {
     const stream = cloudinary.uploader.upload_stream(
@@ -19,7 +19,7 @@ export const uploadToCloudinary = (
         } else {
           resolve(result);
         }
-      }
+      },
     );
 
     streamifier.createReadStream(fileBuffer).pipe(stream);

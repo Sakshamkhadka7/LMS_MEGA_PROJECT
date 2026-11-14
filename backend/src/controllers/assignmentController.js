@@ -23,7 +23,6 @@ export const createAssignment = asyncHandler(async (req, res) => {
 
   let fileUrl = null;
 
-  // ---------------- CLOUDINARY UPLOAD ----------------
   if (req.file) {
     const uploadResult = await uploadToCloudinary(
       req.file.buffer,
