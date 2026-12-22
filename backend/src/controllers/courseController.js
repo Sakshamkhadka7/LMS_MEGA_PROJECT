@@ -253,13 +253,13 @@ export const deleteCourse = asyncHandler(async (req, res) => {
 export const getAllCourse = asyncHandler(async (req, res) => {
   const course = await Course.find({
     isDeleted: false,
-  }).populate("instructor", "fullName");
+  })
+    .select("title description duration fee instructor level enrollmentDeadline prerequisites thumbnail totalLectures createdAt")
+    .populate("instructor", "fullName")
+    .sort({ createdAt: -1 })
+    .lean();
 
-  if (!course.length) {
-    throw new ApiError(401, "No courses found");
-  }
-
-  return res
+  return res.set("Cache-Control", "public, max-age=60, stale-while-revalidate=300")
     .status(200)
     .json(new ApiResponse(200, "All courses fetched successfully", course));
 });

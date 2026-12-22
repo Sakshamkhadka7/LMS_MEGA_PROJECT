@@ -52,5 +52,7 @@ const orderSchema = new mongoose.Schema(
     timestamps: true,
   },
 );
+orderSchema.index({ user: 1, paymentStatus: 1, createdAt: -1 });
+orderSchema.index({ "course.coursesId": 1, paymentStatus: 1 });
 const Order = new mongoose.model("Order", orderSchema);
 export default Order;

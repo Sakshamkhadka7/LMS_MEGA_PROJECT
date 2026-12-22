@@ -51,12 +51,12 @@ export const createBlog = asyncHandler(async (req, res) => {
 });
 
 export const getBlog = asyncHandler(async (req, res) => {
-  const blog = await Blog.find();
-  if (blog.length === 0) {
-    throw new ApiError(404, "No blog found");
-  }
+  const blog = await Blog.find()
+    .select("title content image category isPublished createdAt")
+    .sort({ createdAt: -1 })
+    .lean();
 
-  return res
+  return res.set("Cache-Control", "public, max-age=60, stale-while-revalidate=300")
     .status(200)
     .json(new ApiResponse(200, "Blog fetched successfully", blog));
 });

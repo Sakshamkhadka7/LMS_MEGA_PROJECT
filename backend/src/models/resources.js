@@ -4,7 +4,7 @@ const resourcesSchema = new mongoose.Schema(
   {
     courses: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: "Courses",
+      ref: "Course",
     },
     title: {
       type: String,

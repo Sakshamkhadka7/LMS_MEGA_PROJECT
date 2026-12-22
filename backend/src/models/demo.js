@@ -9,7 +9,7 @@ const demoSchema = new mongoose.Schema(
     },
     courses: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: "Courses",
+      ref: "Course",
       required: true,
     },
     date: {

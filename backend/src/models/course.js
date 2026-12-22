@@ -81,6 +81,9 @@ const courseSchema = new mongoose.Schema(
   }
 );
 
+courseSchema.index({ isDeleted: 1, createdAt: -1 });
+courseSchema.index({ instructor: 1, isDeleted: 1 });
+
 const Course = mongoose.model("Course", courseSchema);
 
 export default Course;

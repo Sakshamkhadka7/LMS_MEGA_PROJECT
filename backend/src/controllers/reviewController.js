@@ -49,13 +49,13 @@ export const getReviewByCourse = asyncHandler(async (req, res) => {
 });
 
 export const getAllReview = asyncHandler(async (req, res) => {
-  const review = await Review.find();
+  const review = await Review.find()
+    .select("photo rating comment course createdAt")
+    .sort({ createdAt: -1 })
+    .limit(12)
+    .lean();
 
-  if (review.length < 0) {
-    throw new ApiError(404, "No review found");
-  }
-
-  return res
+  return res.set("Cache-Control", "public, max-age=60, stale-while-revalidate=300")
     .status(200)
     .json(new ApiResponse(200, "Review fetched successfully", review));
 });

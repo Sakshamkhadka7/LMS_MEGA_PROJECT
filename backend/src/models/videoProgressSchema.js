@@ -32,6 +32,8 @@ const videoProgressSchema = new mongoose.Schema(
   }
 );
 
+videoProgressSchema.index({ student: 1, course: 1, lecture: 1 }, { unique: true });
+
 const VideoProgress = mongoose.model(
   "VideoProgress",
   videoProgressSchema

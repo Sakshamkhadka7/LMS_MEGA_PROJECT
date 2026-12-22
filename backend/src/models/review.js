@@ -9,7 +9,7 @@ const reviewSchema = new mongoose.Schema(
     },
     course: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: "Courses",
+      ref: "Course",
       required: true,
     },
     photo:{
@@ -29,6 +29,8 @@ const reviewSchema = new mongoose.Schema(
     timestamps: true,
   },
 );
+
+reviewSchema.index({ course: 1, createdAt: -1 });
 
 const Review = mongoose.model("Review", reviewSchema);
 export default Review;
