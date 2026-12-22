@@ -138,20 +138,17 @@ const AdminLayout = () => {
               <IoMenu />
             </button>
 
-            <h2 className="text-lg font-semibold text-slate-800">DashBoard</h2>
+            <h2 className="text-lg font-semibold text-slate-800">Admin Dashboard</h2>
           </div>
 
           <div className="flex items-center gap-3">
-            <div
-              className="border px-10 py-1 rounded-xl bg-blue-500 text-white hover:cursor-pointer"
-              onClick={() => Logout()}
-            >
+            <button className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700" onClick={Logout}>
               Logout
-            </div>
+            </button>
 
             <div className="hidden sm:flex flex-col text-right">
               <span className="text-sm font-medium text-slate-800">
-                Instructor
+                Admin
               </span>
 
               <span className="text-xs text-slate-500 ">Signed In</span>
@@ -163,6 +160,7 @@ const AdminLayout = () => {
                   <img
                     className="rounded-full w-20 h-10"
                     src={admin.avatar}
+                    alt={`${admin.fullName || "Admin"} profile`}
                   />
                 </div>
               ) : (
@@ -178,6 +176,7 @@ const AdminLayout = () => {
           </div>
         </main>
       </div>
+      {sideBarOpen && <button aria-label="Close navigation" onClick={() => setSideBarOpen(false)} className="fixed inset-0 z-30 bg-black/40 md:hidden" />}
     </div>
   );
 };
