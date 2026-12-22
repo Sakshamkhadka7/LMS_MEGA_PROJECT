@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { toast } from "react-toastify";
 
@@ -26,7 +26,7 @@ const BookDemo = () => {
   };
 
   // fetch available slots based on date
-  const getAvailableSlot = async (selectedDate) => {
+  const getAvailableSlot = useCallback(async (selectedDate) => {
     try {
       let res = await fetch(
         `${API}/api/v1/demo/getAvailableSLot/${state._id}?date=${selectedDate}`,
@@ -47,14 +47,14 @@ const BookDemo = () => {
     } catch (error) {
       console.log("Error occured at getAvailableSlot", error);
     }
-  };
+  }, [state?._id]);
 
   // call API when date changes
   useEffect(() => {
     if (formData.date) {
       getAvailableSlot(formData.date);
     }
-  }, [formData.date]);
+  }, [formData.date, getAvailableSlot]);
 
   // booking API
   const bookDemo = async () => {

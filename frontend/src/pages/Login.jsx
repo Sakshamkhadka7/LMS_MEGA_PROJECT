@@ -81,25 +81,9 @@ const Login = () => {
   };
 
   
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-100">
-        <div className="flex flex-col items-center gap-4">
-          
-          {/* Spinner */}
-          <div className="w-16 h-16 border-4 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
-
-          <p className="text-gray-600 text-lg font-medium">
-            Logging in...
-          </p>
-        </div>
-      </div>
-    );
-  }
-
   // LOGIN UI
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-100 via-white to-blue-50 px-4">
+    <div className="min-h-screen flex items-center justify-center bg-[var(--color-background)] px-4">
       
       <div className="w-full max-w-md bg-white shadow-2xl rounded-3xl p-8">
         
@@ -151,9 +135,10 @@ const Login = () => {
           {/* Button */}
           <button
             type="submit"
-            className="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-xl font-semibold transition duration-300 shadow-md"
+            disabled={loading}
+            className="w-full bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white py-3 rounded-lg font-semibold disabled:cursor-not-allowed disabled:opacity-60"
           >
-            Login
+            {loading ? "Signing in..." : "Sign in"}
           </button>
         </form>
 

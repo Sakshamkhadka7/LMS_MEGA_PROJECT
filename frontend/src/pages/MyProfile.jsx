@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { FaFilePdf, FaBriefcase, FaBuilding } from "react-icons/fa";
 import { toast } from "react-toastify";
+import Skeleton from "../components/Skeleton";
 
 const API = import.meta.env.VITE_API_URL;
 // const API = "http://localhost:3001";
@@ -45,7 +46,7 @@ const MyProfile = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6">
+    <div className="min-h-screen bg-[var(--color-background)] p-6 sm:py-12">
       {/* Header */}
       <div className="max-w-5xl mx-auto mb-6">
         <h1 className="text-2xl font-bold text-gray-800">
@@ -57,11 +58,7 @@ const MyProfile = () => {
       </div>
 
       {/* Loading */}
-      {loading && (
-        <p className="text-center text-gray-500 mt-10">
-          Loading applications...
-        </p>
-      )}
+      {loading && <div className="mx-auto max-w-5xl space-y-5" aria-label="Loading applications">{[1, 2, 3].map((item) => <div key={item} className="space-y-4 rounded-xl border border-[var(--color-border)] bg-white p-5"><Skeleton className="h-6 w-2/5" /><Skeleton className="h-4 w-3/5" /><Skeleton className="h-4 w-full" /><Skeleton className="h-4 w-1/3" /></div>)}</div>}
 
       {/* Empty state */}
       {!loading && applications.length === 0 && (
@@ -75,7 +72,7 @@ const MyProfile = () => {
         {applications.map((app) => (
           <div
             key={app._id}
-            className="bg-white rounded-2xl shadow-sm hover:shadow-md transition p-5 border border-gray-100"
+            className="rounded-xl border border-[var(--color-border)] bg-white p-5 transition-colors hover:border-[var(--color-primary)]"
           >
             {/* Top Row */}
             <div className="flex justify-between items-center">

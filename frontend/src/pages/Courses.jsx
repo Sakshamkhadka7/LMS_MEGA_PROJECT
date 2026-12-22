@@ -1,292 +1,192 @@
-import React, {
-  useEffect,
-  useState,
-  useMemo,
-  useContext,
-  lazy,
-  Suspense,
-} from "react";
-
-import { useNavigate } from "react-router-dom";
+import { useContext, useEffect, useMemo, useState } from "react";
 import { BsFillCartFill } from "react-icons/bs";
 import { FaArrowRightLong } from "react-icons/fa6";
-import { motion } from "framer-motion";
-
+import { useNavigate } from "react-router-dom";
+import { toast } from "react-toastify";
 import { CartContext } from "../context/AddToCart";
 import { UserContext } from "../context/UserProvider";
-import { toast } from "react-toastify";
 import cloudinaryImage from "../utils/cloudinaryImage";
+import { fetchPublicData } from "../utils/publicApiCache";
 
-const Loading = lazy(() => import("../components/Loading"));
-
-// const API = "http://localhost:3001";
 const API = import.meta.env.VITE_API_URL;
-
+const CourseSkeleton = () => (
+  <div
+    className="overflow-hidden rounded-xl border border-slate-200 bg-white"
+    aria-hidden="true"
+  >
+    <div className="h-44 animate-pulse bg-slate-200" />
+    <div className="space-y-3 p-5">
+      <div className="h-5 w-3/4 animate-pulse rounded bg-slate-200" />
+      <div className="h-4 w-1/3 animate-pulse rounded bg-slate-100" />
+      <div className="h-10 animate-pulse rounded bg-slate-100" />
+    </div>
+  </div>
+);
 
 const Courses = () => {
   const [courses, setCourses] = useState([]);
   const [search, setSearch] = useState("");
   const [level, setLevel] = useState("All");
   const [sort, setSort] = useState("newest");
-  const [loading, setLoading] = useState(false);
-
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const navigate = useNavigate();
   const { dispatch } = useContext(CartContext);
   const { user } = useContext(UserContext);
 
-  const addToCart = (course) => {
-    dispatch({ type: "addToCart", payload: course });
-  };
-
-  const getCourses = async () => {
-    try {
-      setLoading(true);
-
-      const res = await fetch(`${API}/api/v1/course/getAllCourses`, {
-        method: "GET",
-        credentials: "include",
-      });
-
-      const data = await res.json();
-
-      if (res.ok) {
-        setCourses(data?.data || []);
-      } else {
-        toast.error(data?.message || "Failed to fetch courses");
-      }
-    } catch (error) {
-      toast.error("Network error while fetching courses");
-    } finally {
-      setLoading(false);
-    }
-  };
-
   useEffect(() => {
-    getCourses();
+    let active = true;
+    fetchPublicData(`${API}/api/v1/course/getAllCourses`)
+      .then((data) => active && setCourses(data))
+      .catch((requestError) => active && setError(requestError.message))
+      .finally(() => active && setLoading(false));
+    return () => {
+      active = false;
+    };
   }, []);
 
   const filteredCourses = useMemo(() => {
-    let result = courses.filter((item) => {
-      const matchSearch = item.title
-        .toLowerCase()
-        .includes(search.toLowerCase());
-
-      const matchLevel = level === "All" || item.level === level;
-
-      return matchSearch && matchLevel;
-    });
-
-    if (sort === "priceLow") {
-      result.sort((a, b) => a.fee - b.fee);
-    } else if (sort === "priceHigh") {
-      result.sort((a, b) => b.fee - a.fee);
-    } else if (sort === "newest") {
-      result.sort(
-        (a, b) => new Date(b.createdAt) - new Date(a.createdAt)
-      );
-    } else if (sort === "popular") {
-      result.sort((a, b) => (b.students || 0) - (a.students || 0));
-    }
-
-    return result;
+    const result = courses.filter(
+      (course) =>
+        (course.title || "").toLowerCase().includes(search.toLowerCase()) &&
+        (level === "All" || course.level === level),
+    );
+    return [...result].sort((a, b) =>
+      sort === "priceLow"
+        ? a.fee - b.fee
+        : sort === "priceHigh"
+          ? b.fee - a.fee
+          : new Date(b.createdAt) - new Date(a.createdAt),
+    );
   }, [courses, search, level, sort]);
 
-  const containerVariants = {
-    hidden: {},
-    show: {
-      transition: {
-        staggerChildren: 0.08,
-      },
-    },
+  const addToCart = (course) => {
+    if (!user) {
+      toast.info("Please log in to add a course to your cart.");
+      navigate("/login");
+      return;
+    }
+    dispatch({ type: "addToCart", payload: course });
   };
-
-  const cardVariants = {
-    hidden: { opacity: 0, y: 30, scale: 0.95 },
-    show: {
-      opacity: 1,
-      y: 0,
-      scale: 1,
-      transition: {
-        duration: 0.4,
-        ease: "easeOut",
-      },
-    },
-  };
-
-
-  if (loading) {
-    return (
-      <Suspense
-        fallback={
-          <div className="min-h-screen flex items-center justify-center bg-gray-50">
-            <div className="w-14 h-14 border-4 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
-          </div>
-        }
-      >
-        <div className="min-h-screen flex flex-col items-center justify-center bg-gray-50">
-          <Loading />
-
-          <p className="mt-4 text-lg font-medium text-gray-600">
-            Loading Courses...
-          </p>
-        </div>
-      </Suspense>
-    );
-  }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-    
-      <motion.div
-        className="flex flex-wrap justify-center items-center gap-4 p-6 bg-white shadow-sm sticky top-0 z-10"
-        initial={{ y: -40, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.4 }}
-      >
-        <input
-          type="text"
-          placeholder="Search courses..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className="border px-4 py-2 rounded-lg w-64 focus:outline-none focus:ring-2 focus:ring-blue-500"
-        />
-
-        <select
-          value={level}
-          onChange={(e) => setLevel(e.target.value)}
-          className="border px-4 py-2 rounded-lg"
-        >
-          <option value="All">All Levels</option>
-          <option value="Beginner">Beginner</option>
-          <option value="Intermediate">Intermediate</option>
-          <option value="Advanced">Advanced</option>
-        </select>
-
-        <select
-          value={sort}
-          onChange={(e) => setSort(e.target.value)}
-          className="border px-4 py-2 rounded-lg"
-        >
-          <option value="newest">Newest First</option>
-          <option value="popular">Popularity</option>
-          <option value="priceLow">Price: Low → High</option>
-          <option value="priceHigh">Price: High → Low</option>
-        </select>
-      </motion.div>
-
-      
-      <motion.div
-        className="flex flex-wrap justify-center gap-8 p-6"
-        variants={containerVariants}
-        initial="hidden"
-        animate="show"
-      >
-        {filteredCourses.length > 0 ? (
-          filteredCourses.map((item) => (
-            <motion.div
-              key={item._id}
-              className="w-72 bg-white rounded-2xl shadow-md overflow-hidden"
-              variants={cardVariants}
-              whileHover={{
-                scale: 1.05,
-                y: -8,
-                boxShadow: "0px 20px 40px rgba(0,0,0,0.15)",
-              }}
-              whileTap={{ scale: 0.98 }}
-            >
-              
-              <motion.img
-                src={cloudinaryImage(item.thumbnail, 600)}
-                alt={item.title}
-                className="w-full h-44 object-cover"
-                loading="lazy"
-                decoding="async"
-                whileHover={{ scale: 1.1 }}
-                transition={{ duration: 0.4 }}
-              />
-
-        
-              <div className="p-4 flex flex-col gap-2">
-                <h2 className="text-lg font-semibold text-gray-800">
-                  {item.title}
-                </h2>
-
-                <span className="text-xs w-fit px-2 py-1 bg-gray-100 text-gray-600 rounded">
-                  {item.level}
-                </span>
-
-                <div className="flex justify-between text-sm text-gray-500 mt-2">
-                  <span>{item.duration}</span>
-
-                  <span className="font-medium text-blue-600">
-                    Rs. {item.fee}
-                  </span>
-                </div>
-
-               
-                <div
-                  onClick={() =>
-                    user ? addToCart(item) : navigate("/login")
-                  }
-                  className="flex hover:cursor-pointer justify-center items-center gap-4 bg-blue-600 rounded-xl px-4 py-3 mt-3"
-                >
-                  <motion.button
-                    onClick={() =>
-                      user ? addToCart(item) : navigate("/login")
-                    }
-                    className="text-white text-sm"
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.95 }}
-                  >
-                    Add To Cart
-                  </motion.button>
-
-                  <motion.div
-                    whileHover={{ scale: 1.2 }}
-                    whileTap={{ scale: 0.9 }}
-                  >
-                    <BsFillCartFill
-                      onClick={() =>
-                        user ? addToCart(item) : navigate("/login")
-                      }
-                      size={18}
-                      className="text-white cursor-pointer"
-                    />
-                  </motion.div>
-                </div>
-
-                {/* DETAILS */}
-                <motion.div
-                  onClick={() =>
-                    navigate("/courseDetail", { state: item })
-                  }
-                  className="flex justify-center items-center gap-2 mt-3 cursor-pointer"
-                  whileHover={{ x: 6 }}
-                >
-                  <button className="text-sm">
-                    More Details
-                  </button>
-
-                  <FaArrowRightLong
-                    size={16}
-                    className="text-blue-500"
-                  />
-                </motion.div>
-              </div>
-            </motion.div>
-          ))
-        ) : (
-          <motion.div
-            className="text-xl text-gray-500 mt-10"
-            initial={{ opacity: 0, scale: 0.8 }}
-            animate={{ opacity: 1, scale: 1 }}
+    <main className="min-h-screen bg-slate-50 py-10">
+      <section className="mx-auto max-w-6xl px-5">
+        <div className="mb-8 max-w-2xl">
+          <p className="mb-2 text-sm font-semibold uppercase tracking-wider text-blue-600">
+            Build practical skills
+          </p>
+          <h1 className="text-3xl font-bold text-slate-900 md:text-4xl">
+            Explore our courses
+          </h1>
+          <p className="mt-3 text-slate-600">
+            Learn with structured lessons and guidance from experienced
+            instructors.
+          </p>
+        </div>
+        <div className="mb-8 grid gap-3 rounded-xl border border-slate-200 bg-white p-4 md:grid-cols-[1fr_180px_180px]">
+          <label className="sr-only" htmlFor="course-search">
+            Search courses
+          </label>
+          <input
+            id="course-search"
+            type="search"
+            placeholder="Search courses"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            className="rounded-lg border border-slate-300 px-4 py-2.5 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+          />
+          <select
+            aria-label="Filter by level"
+            value={level}
+            onChange={(event) => setLevel(event.target.value)}
+            className="rounded-lg border border-slate-300 px-3 py-2.5"
           >
-            No courses found 😔
-          </motion.div>
+            <option value="All">All levels</option>
+            <option value="Beginner">Beginner</option>
+            <option value="Intermediate">Intermediate</option>
+            <option value="Advanced">Advanced</option>
+          </select>
+          <select
+            aria-label="Sort courses"
+            value={sort}
+            onChange={(event) => setSort(event.target.value)}
+            className="rounded-lg border border-slate-300 px-3 py-2.5"
+          >
+            <option value="newest">Newest first</option>
+            <option value="priceLow">Price: low to high</option>
+            <option value="priceHigh">Price: high to low</option>
+          </select>
+        </div>
+        {error && (
+          <div
+            role="alert"
+            className="mb-6 rounded-lg border border-red-200 bg-red-50 p-4 text-red-700"
+          >
+            {error}. Please try again shortly.
+          </div>
         )}
-      </motion.div>
-    </div>
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {loading &&
+            Array.from({ length: 6 }, (_, index) => (
+              <CourseSkeleton key={index} />
+            ))}
+          {!loading &&
+            !error &&
+            filteredCourses.map((course) => (
+              <article
+                key={course._id}
+                className="group overflow-hidden rounded-xl border border-slate-200 bg-white transition hover:-translate-y-1 hover:border-blue-200 hover:shadow-lg"
+              >
+                <img
+                  src={cloudinaryImage(course.thumbnail, 600)}
+                  alt={course.title}
+                  className="h-44 w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                  loading="lazy"
+                  decoding="async"
+                />
+                <div className="p-5">
+                  <div className="mb-3 flex items-center justify-between gap-3">
+                    <span className="rounded-full bg-blue-50 px-2.5 py-1 text-xs font-medium text-blue-700">
+                      {course.level}
+                    </span>
+                    <span className="text-sm text-slate-500">
+                      {course.duration}
+                    </span>
+                  </div>
+                  <h2 className="min-h-14 text-lg font-semibold text-slate-900">
+                    {course.title}
+                  </h2>
+                  <p className="mt-2 text-lg font-bold text-blue-700">
+                    Rs. {Number(course.fee).toLocaleString()}
+                  </p>
+                  <div className="mt-5 grid grid-cols-2 gap-3">
+                    <button
+                      onClick={() => addToCart(course)}
+                      className="flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-3 py-2.5 text-sm font-semibold text-white hover:bg-blue-700"
+                    >
+                      <BsFillCartFill /> Add to cart
+                    </button>
+                    <button
+                      onClick={() =>
+                        navigate("/courseDetail", { state: course })
+                      }
+                      className="flex items-center justify-center gap-2 rounded-lg border border-slate-300 px-3 py-2.5 text-sm font-semibold text-slate-700 hover:border-blue-400 hover:text-blue-700"
+                    >
+                      Details <FaArrowRightLong />
+                    </button>
+                  </div>
+                </div>
+              </article>
+            ))}
+        </div>
+        {!loading && !error && filteredCourses.length === 0 && (
+          <div className="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center text-slate-600">
+            No courses match your filters.
+          </div>
+        )}
+      </section>
+    </main>
   );
 };
-
 export default Courses;

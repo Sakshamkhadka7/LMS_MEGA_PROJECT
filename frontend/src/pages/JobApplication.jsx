@@ -1,8 +1,7 @@
-import React, { useContext, useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import React, { useState } from "react";
+import { useLocation } from "react-router-dom";
 import { FaBuilding, FaMapMarkerAlt, FaBriefcase } from "react-icons/fa";
 import { toast } from "react-toastify";
-import { UserProvider } from "../context/UserProvider";
 
 const API = import.meta.env.VITE_API_URL;
 // const API = "http://localhost:3001";
@@ -16,7 +15,6 @@ const JobApplication = () => {
   const [resume, setResume] = useState(null);
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
-  const navigate=useNavigate();
 
 const applyJob = async () => {
  

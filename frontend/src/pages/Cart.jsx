@@ -9,7 +9,7 @@ import { MdDelete } from "react-icons/md";
 
 import { toast } from "react-toastify";
 
-import { motion } from "framer-motion";
+import Skeleton from "../components/Skeleton";
 
 // const API = "http://localhost:3001";
 const API = import.meta.env.VITE_API_URL;
@@ -136,39 +136,21 @@ const Cart = () => {
 
   if (userLoading) {
     return (
-      <div className="min-h-screen flex justify-center items-center">
-        <div className="w-14 h-14 border-4 border-orange-500 border-t-transparent rounded-full animate-spin"></div>
-      </div>
+      <div className="grid min-h-[60vh] gap-6 bg-[var(--color-background)] p-5 md:grid-cols-[1fr_24rem]" aria-label="Loading cart"><div className="space-y-4">{[1, 2].map((item) => <Skeleton key={item} className="h-40" rounded="rounded-xl" />)}</div><Skeleton className="h-72" rounded="rounded-xl" /></div>
     );
   }
 
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      className="flex flex-col md:flex-row justify-between gap-6 p-4"
+    <div
+      className="flex flex-col md:flex-row justify-between gap-6 bg-[var(--color-background)] p-4 sm:p-8"
     >
       
       <div className="flex flex-col space-y-4 w-full">
         {cartItems.length > 0 ? (
-          cartItems.map((item, index) => (
-            <motion.div
+          cartItems.map((item) => (
+            <div
               key={item._id}
-              initial={{
-                opacity: 0,
-                y: 20,
-              }}
-              animate={{
-                opacity: 1,
-                y: 0,
-              }}
-              transition={{
-                delay: index * 0.05,
-              }}
-              whileHover={{
-                scale: 1.02,
-              }}
-              className="bg-white p-5 rounded-2xl shadow-lg border"
+              className="rounded-xl border border-[var(--color-border)] bg-white p-5 transition-colors hover:border-[var(--color-primary)]"
             >
               <h1 className="text-xl font-semibold">{item.title}</h1>
 
@@ -187,11 +169,7 @@ const Cart = () => {
               <div className="flex justify-between items-center mt-3">
                 <p className="text-gray-500 text-sm">{item.prerequisities}</p>
 
-                <motion.div
-                  whileTap={{
-                    scale: 0.8,
-                  }}
-                >
+                <div>
                   <MdDelete
                     size={22}
                     onClick={() =>
@@ -202,35 +180,21 @@ const Cart = () => {
                     }
                     className="text-red-600 cursor-pointer"
                   />
-                </motion.div>
+                </div>
               </div>
-            </motion.div>
+            </div>
           ))
         ) : (
-          <motion.div
-            initial={{
-              opacity: 0,
-            }}
-            animate={{
-              opacity: 1,
-            }}
+          <div
             className="text-gray-500 text-center mt-10"
           >
             Your cart is empty
-          </motion.div>
+          </div>
         )}
       </div>
 
-      <motion.div
-        initial={{
-          opacity: 0,
-          x: 40,
-        }}
-        animate={{
-          opacity: 1,
-          x: 0,
-        }}
-        className="w-full md:w-96 bg-white p-6 rounded-2xl shadow-xl h-fit"
+      <div
+        className="w-full md:w-96 bg-white p-6 rounded-xl border border-[var(--color-border)] h-fit"
       >
         <h1 className="text-xl font-bold mb-4">Order Summary</h1>
 
@@ -247,28 +211,22 @@ const Cart = () => {
         <div className="flex justify-between font-bold text-lg mt-3">
           <span>Total</span>
 
-          <span className="text-orange-500">Rs {total}</span>
+          <span className="text-[var(--color-primary)]">Rs {total}</span>
         </div>
 
-        <motion.button
-          whileHover={{
-            scale: 1.05,
-          }}
-          whileTap={{
-            scale: 0.95,
-          }}
+        <button
           onClick={createOrder}
           disabled={loading}
           className={`w-full mt-6 py-3 rounded-xl text-white font-semibold transition ${
             loading
               ? "bg-gray-400 cursor-not-allowed"
-              : "bg-orange-500 hover:bg-orange-600"
+              : "bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)]"
           }`}
         >
           {loading ? "Processing..." : "Proceed to Checkout"}
-        </motion.button>
-      </motion.div>
-    </motion.div>
+        </button>
+      </div>
+    </div>
   );
 };
 

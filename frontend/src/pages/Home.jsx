@@ -1,24 +1,30 @@
-import React, { lazy, Suspense } from "react";
 
 import HomeHeroSection from "./HomeHeroSection";
-
-const HomeHeroSection2 = lazy(() => import("./HomeHeroSection2"));
-const HomeHeroSection3 = lazy(() => import("./HomeHeroSection3"));
-const HomeHeroSection4 = lazy(() => import("./HomeHeroSection4"));
-const Alumni = lazy(() => import("./Alumni"));
+import HomeHeroSection2 from "./HomeHeroSection2";
+import HomeHeroSection3 from "./HomeHeroSection3";
+import HomeHeroSection4 from "./HomeHeroSection4";
+import Alumni from "./Alumni";
 
 const Home = () => {
   return (
-    <>
+    <main className="min-h-screen bg-white">
+
+      {/* Landing page */}
       <HomeHeroSection />
 
-      <Suspense fallback={<div>Loading...</div>}>
-        <HomeHeroSection3 />
-        <HomeHeroSection2 />
-        <Alumni />
-        <HomeHeroSection4 />
-      </Suspense>
-    </>
+      {/* Featured courses */}
+      <HomeHeroSection3 />
+
+      {/* Why choose our institution */}
+      <HomeHeroSection2 />
+
+      {/* Alumni and student reviews */}
+      <Alumni />
+
+      {/* Learning journey and call to action */}
+      <HomeHeroSection4 />
+
+    </main>
   );
 };
 

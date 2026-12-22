@@ -1,10 +1,10 @@
-import React, { lazy, useContext, useEffect, useState } from "react";
+import React, { useContext, useEffect, useState } from "react";
 import { FaMapMarkerAlt, FaBriefcase, FaBuilding } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { UserContext } from "../context/UserProvider";
 
-const Loading=lazy(()=> import("../components/Loading"));
+import { CardSkeleton } from "../components/Skeleton";
 
 
 const API = import.meta.env.VITE_API_URL;
@@ -43,19 +43,17 @@ const Job = () => {
   }, []);
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6">
+    <div className="min-h-screen bg-[var(--color-background)] p-6 sm:py-12">
    
       <div className="max-w-6xl mx-auto mb-6">
-        <h1 className="text-3xl font-bold text-gray-800">Job Opportunities</h1>
+        <h1 className="text-3xl font-bold text-[var(--color-heading)]">Job Opportunities</h1>
         <p className="text-gray-500 text-sm mt-1">
           Explore latest job openings and apply instantly
         </p>
       </div>
 
    
-      {loading && (
-        <div className="text-center text-gray-500 mt-10"><Loading/></div>
-      )}
+      {loading && <div className="mx-auto grid max-w-6xl gap-6 md:grid-cols-2 lg:grid-cols-3">{[1, 2, 3].map((item) => <CardSkeleton key={item} imageClassName="h-10" />)}</div>}
 
 
       {!loading && jobs.length === 0 && (
@@ -69,7 +67,7 @@ const Job = () => {
         {jobs.map((job) => (
           <div
             key={job._id}
-            className="bg-white rounded-2xl shadow-sm hover:shadow-xl transition p-5 border border-gray-100"
+            className="rounded-xl border border-[var(--color-border)] bg-white p-5 transition-transform duration-200 hover:-translate-y-1 hover:border-[var(--color-primary)]"
           >
          
             <div className="flex items-center gap-2 text-gray-600 text-sm">
@@ -113,7 +111,7 @@ const Job = () => {
                     navigate("/login");
                   }
                 }}
-                className="bg-blue-600 text-white px-4 py-2 text-sm rounded-lg hover:bg-blue-700 transition"
+                className="rounded-lg bg-[var(--color-primary)] px-4 py-2 text-sm text-white hover:bg-[var(--color-primary-hover)]"
               >
                 Apply Now
               </button>

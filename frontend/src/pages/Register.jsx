@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
-import Loading from "../components/Loading";
 
 const API = import.meta.env.VITE_API_URL;
 // const API = "http://localhost:3001";
@@ -126,22 +125,6 @@ const Register = () => {
     }
   };
 
-    if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-100">
-        <div className="flex flex-col items-center gap-4">
-          
-         
-          <div className="w-16 h-16 border-4 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
-
-          <p className="text-gray-600 text-lg font-medium">
-            Registering..
-          </p>
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div className="p-6 bg-gray-100 flex items-center justify-center ">
 
@@ -249,7 +232,7 @@ const Register = () => {
                 : "bg-blue-600 hover:bg-blue-700"
             }`}
           >
-            {loading ? <Loading /> : "Register"}
+            {loading ? "Creating account..." : "Register"}
           </button>
 
         </form>

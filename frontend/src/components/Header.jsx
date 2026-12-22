@@ -1,296 +1,334 @@
-import React, { useState } from "react";
-import { NavLink, useNavigate } from "react-router-dom";
-import { FaRegUserCircle } from "react-icons/fa";
-import { useContext } from "react";
-import { UserContext } from "../context/UserProvider";
+
+import { useContext, useEffect, useRef, useState } from "react";
+import { Link, NavLink, useNavigate } from "react-router-dom";
+import {
+  FiShoppingCart,
+  FiMenu,
+  FiX,
+  FiUser,
+  FiChevronDown,
+  FiLogOut,
+} from "react-icons/fi";
+import { FaGraduationCap } from "react-icons/fa";
 import { toast } from "react-toastify";
-import { FiShoppingCart } from "react-icons/fi";
+
+import { UserContext } from "../context/UserProvider";
 import { CartContext } from "../context/AddToCart";
 import cloudinaryImage from "../utils/cloudinaryImage";
 
 const API = import.meta.env.VITE_API_URL;
-// const API = "http://localhost:3001";
 
-const navLinkClass =
-  "relative text-gray-600 hover:text-blue-600 transition font-medium";
-
-const activeClass =
-  "text-blue-600 after:absolute after:left-0 after:-bottom-1 after:w-full after:h-[2px] after:bg-blue-600";
+const navLinks = [
+  { name: "Home", path: "/" },
+  { name: "Courses", path: "/courses" },
+  { name: "About us", path: "/aboutus" },
+  { name: "Blogs", path: "/blogs" },
+  { name: "Jobs", path: "/job" },
+  { name: "Contact", path: "/contact" },
+];
 
 const Header = () => {
   const [menu, setMenu] = useState(false);
-  const [profileOpen, setProfileOpen] = useState(false); //  added
-  const { user, setUser, error, loading } = useContext(UserContext);
-  const navigate = useNavigate();
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
+
+  const { user, setUser } = useContext(UserContext);
   const { dispatch } = useContext(CartContext);
 
-  const handleClose = () => {
+  const navigate = useNavigate();
+  const profileRef = useRef(null);
+
+  const closeMenu = () => {
     setMenu(false);
-    setProfileOpen(false); //  reset on close
+    setProfileOpen(false);
   };
 
-  const logOut = async () => {
-    console.log("Logout called");
-    let res = await fetch(`${API}/api/v1/student/logout`, {
-      method: "GET",
-      credentials: "include",
-    });
+  useEffect(() => {
+    const handleOutsideClick = (event) => {
+      if (
+        profileRef.current &&
+        !profileRef.current.contains(event.target)
+      ) {
+        setProfileOpen(false);
+      }
+    };
 
-    if (res.ok) {
-      toast.success("You are logout successfully");
+    const handleEscape = (event) => {
+      if (event.key === "Escape") {
+        setMenu(false);
+        setProfileOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleOutsideClick);
+    document.addEventListener("keydown", handleEscape);
+
+    return () => {
+      document.removeEventListener("mousedown", handleOutsideClick);
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, []);
+
+  const logOut = async () => {
+    if (loggingOut) return;
+
+    try {
+      setLoggingOut(true);
+
+      const response = await fetch(
+        `${API}/api/v1/student/logout`,
+        {
+          method: "GET",
+          credentials: "include",
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error("Unable to log out");
+      }
+
       setUser(null);
       dispatch({ type: "clear" });
 
+      closeMenu();
+
+      toast.success("Logged out successfully");
       navigate("/login");
+    } catch {
+      toast.error("Unable to log out. Please try again.");
+    } finally {
+      setLoggingOut(false);
     }
   };
 
   return (
-    <nav className="flex justify-between items-center p-4 shadow-2xl relative">
-      <h1 className="text-2xl font-bold">IT Institution</h1>
-
-      <div className="hidden md:flex items-center gap-8 z-30">
-        <NavLink
-          to="/"
-          className={({ isActive }) =>
-            `${navLinkClass} ${isActive ? activeClass : ""}`
-          }
-        >
-          Home
-        </NavLink>
-
-        <NavLink
-          to="/aboutus"
-          className={({ isActive }) =>
-            `${navLinkClass} ${isActive ? activeClass : ""}`
-          }
-        >
-          About
-        </NavLink>
-
-        <NavLink
-          to="/blogs"
-          className={({ isActive }) =>
-            `${navLinkClass} ${isActive ? activeClass : ""}`
-          }
-        >
-          Blogs
-        </NavLink>
-
-        <NavLink
-          to="/courses"
-          className={({ isActive }) =>
-            `${navLinkClass} ${isActive ? activeClass : ""}`
-          }
-        >
-          Courses
-        </NavLink>
-
-        <NavLink
-          to="/job"
-          className={({ isActive }) =>
-            `${navLinkClass} ${isActive ? activeClass : ""}`
-          }
-        >
-          Jobs
-        </NavLink>
-
-        <NavLink
-          to="/contact"
-          className={({ isActive }) =>
-            `${navLinkClass} ${isActive ? activeClass : ""}`
-          }
-        >
-          Contact
-        </NavLink>
-
-        <NavLink
-          to="/cart"
-          className={({ isActive }) =>
-            `relative flex items-center gap-1 ${navLinkClass} ${
-              isActive ? activeClass : ""
-            }`
-          }
-        >
-          <FiShoppingCart size={18} />
-          Cart
-        </NavLink>
-      </div>
-
-      <div className="hidden md:flex gap-1 justify-center items-center z-30">
-        <div className="relative group">
-          {user ? (
-            <div>
-              <img
-                className="rounded-full w-10 h-10"
-                src={cloudinaryImage(user?.avatar, 96)}
-                alt="profile"
-                decoding="async"
-              />
-            </div>
-          ) : (
-            <div>
-              <FaRegUserCircle size={32} />
-            </div>
-          )}
-
-          <div className="absolute right-1 top-full hidden group-hover:flex flex-col space-y-2 justify-center items-center bg-white p-4 shadow-md rounded-md">
-            {user ? (
-              <>
-                <NavLink
-                  className="border px-5 py-1 rounded-xl bg-green-600 text-white font-serif"
-                  to="/profile"
-                >
-                  Profile
-                </NavLink>
-
-                <div
-                  onClick={logOut}
-                  className="border px-5 py-1 rounded-xl bg-red-600 text-white font-serif hover:cursor-pointer"
-                >
-                  logout
-                </div>
-              </>
-            ) : (
-              <>
-                <NavLink
-                  to="/login"
-                  className="border px-6 py-1 rounded-xl bg-yellow-600 text-white font-serif"
-                >
-                  Login
-                </NavLink>
-
-                <NavLink
-                  to="/register"
-                  className="border px-4 py-1 rounded-xl bg-blue-600 text-white font-serif"
-                >
-                  Register
-                </NavLink>
-              </>
-            )}
-          </div>
-        </div>
-      </div>
-
-      <div className="md:hidden z-50">
-        <button onClick={() => setMenu(!menu)} className="flex flex-col gap-1">
-          <span
-            className={`h-1 w-6 bg-black transition-all duration-300 ${
-              menu ? "rotate-45 translate-y-2" : ""
-            }`}
-          ></span>
-          <span
-            className={`h-1 w-6 bg-black transition-all duration-300 ${
-              menu ? "opacity-0" : ""
-            }`}
-          ></span>
-          <span
-            className={`h-1 w-6 bg-black transition-all duration-300 ${
-              menu ? "-rotate-45 -translate-y-2" : ""
-            }`}
-          ></span>
-        </button>
-      </div>
-
-      <div
-        className={`absolute z-30 top-16 left-0 w-full bg-white shadow-md flex flex-col items-center gap-4 py-6 transform transition-all duration-300 ${
-          menu
-            ? "opacity-100 translate-y-0"
-            : "opacity-0 -translate-y-5 pointer-events-none"
-        } md:hidden`}
+    <header className="relative z-50 bg-[#F4F7F9]">
+      <nav
+        aria-label="Main navigation"
+        className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-5 px-5 sm:px-8"
       >
-        <NavLink onClick={handleClose} to="/">
-          Home
-        </NavLink>
-        <NavLink onClick={handleClose} to="/aboutus">
-          About
-        </NavLink>
-        <NavLink onClick={handleClose} to="/blogs">
-          Blogs
-        </NavLink>
-        <NavLink onClick={handleClose} to="/courses">
-          Courses
-        </NavLink>
-        <NavLink to="/cart" onClick={handleClose}>
-          <div className="flex justify-center items-center gap-2">
-            <FiShoppingCart size={18} />
-            <h1>Cart</h1>
-          </div>
-        </NavLink>
-        <NavLink onClick={handleClose} to="/job">
-          Job
-        </NavLink>
-        <NavLink onClick={handleClose} to="/contact">
-          Contact
-        </NavLink>
 
-        <div className="flex flex-col items-center mt-2">
-          {user ? (
-            <div
-              onClick={() => setProfileOpen(!profileOpen)}
-              className="cursor-pointer"
+        {/* Logo */}
+        <Link
+          to="/"
+          onClick={closeMenu}
+          className="flex shrink-0 items-center gap-2"
+        >
+          <FaGraduationCap
+            size={32}
+            className="text-[#174D70]"
+          />
+
+          <span className="text-xl font-bold tracking-tight text-slate-900">
+            IT Institution
+          </span>
+        </Link>
+
+        {/* Desktop navigation */}
+        <div className="hidden items-center gap-7 lg:flex">
+          {navLinks.map((link) => (
+            <NavLink
+              key={link.path}
+              to={link.path}
+              end={link.path === "/"}
+              onClick={closeMenu}
+              className={({ isActive }) =>
+                `whitespace-nowrap border-b-2 py-1 text-sm
+                transition-colors duration-200 ${
+                  isActive
+                    ? "border-[#174D70] font-semibold text-slate-900"
+                    : "border-transparent font-medium text-slate-600 hover:text-[#174D70]"
+                }`
+              }
             >
-              <img
-                className="rounded-full w-10 h-10"
-                src={cloudinaryImage(user?.avatar, 96)}
-                alt="profile"
-                decoding="async"
-              />
-            </div>
+              {link.name}
+            </NavLink>
+          ))}
+        </div>
+
+        {/* Desktop right section */}
+        <div className="hidden shrink-0 items-center gap-5 lg:flex">
+
+          <Link
+            to="/cart"
+            onClick={closeMenu}
+            aria-label="Shopping cart"
+            className="text-[#174D70] transition-colors hover:text-blue-600"
+          >
+            <FiShoppingCart size={22} />
+          </Link>
+
+          {!user ? (
+            <Link
+              to="/login"
+              className="rounded-lg border border-[#174D70] px-5 py-2.5 text-sm font-medium text-[#174D70] transition-colors duration-200 hover:bg-[#174D70] hover:text-white"
+            >
+              Sign in
+            </Link>
           ) : (
-            <div>
-              <div
+            <div ref={profileRef} className="relative">
+
+              <button
+                type="button"
                 onClick={() => setProfileOpen(!profileOpen)}
-                className="font-semibold flex items-center gap-2 cursor-pointer transition-all duration-300"
+                aria-label="Profile options"
+                aria-expanded={profileOpen}
+                className="flex items-center gap-2"
               >
-                <FaRegUserCircle /> Profile
-              </div>
+                {user.avatar ? (
+                  <img
+                    src={cloudinaryImage(user.avatar, 96)}
+                    alt="Profile"
+                    className="h-10 w-10 rounded-full object-cover"
+                  />
+                ) : (
+                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-100 text-[#174D70]">
+                    <FiUser size={22} />
+                  </div>
+                )}
+
+                <FiChevronDown
+                  size={16}
+                  className="text-slate-600"
+                />
+              </button>
+
+              {profileOpen && (
+                <div className="absolute right-0 top-full mt-3 w-52 rounded-lg border border-slate-200 bg-white p-2 shadow-md">
+
+                  <div className="border-b border-slate-100 px-3 py-3">
+                    <p className="truncate text-sm font-semibold text-slate-900">
+                      {user.fullName || user.name || "My account"}
+                    </p>
+                  </div>
+
+                  <Link
+                    to="/profile"
+                    onClick={closeMenu}
+                    className="flex items-center gap-3 rounded-md px-3 py-3 text-sm text-slate-700 hover:bg-slate-50"
+                  >
+                    <FiUser size={17} />
+                    My Profile
+                  </Link>
+
+                  <button
+                    type="button"
+                    onClick={logOut}
+                    disabled={loggingOut}
+                    className="flex w-full items-center gap-3 rounded-md px-3 py-3 text-sm text-red-600 hover:bg-red-50 disabled:opacity-50"
+                  >
+                    <FiLogOut size={17} />
+                    {loggingOut ? "Signing out..." : "Sign out"}
+                  </button>
+
+                </div>
+              )}
             </div>
           )}
+        </div>
 
-          <div
-            className={`flex flex-col items-center gap-2 mt-2  ${
-              profileOpen ? "flex" : "hidden"
-            }`}
+        {/* Mobile buttons */}
+        <div className="flex items-center gap-3 lg:hidden">
+
+          <Link
+            to="/cart"
+            onClick={closeMenu}
+            aria-label="Shopping cart"
+            className="p-2 text-[#174D70]"
           >
-            {user ? (
-              <>
-                <div
-                  onClick={logOut}
-                  className="border px-5 py-1 rounded-xl bg-red-600 text-white font-serif hover:cursor-pointer"
-                >
-                  logout
+            <FiShoppingCart size={22} />
+          </Link>
+
+          <button
+            type="button"
+            aria-label={menu ? "Close menu" : "Open menu"}
+            aria-expanded={menu}
+            aria-controls="mobile-menu"
+            onClick={() => setMenu(!menu)}
+            className="p-2 text-[#174D70]"
+          >
+            {menu ? <FiX size={26} /> : <FiMenu size={26} />}
+          </button>
+
+        </div>
+      </nav>
+
+      {/* Mobile navigation */}
+      {menu && (
+        <div
+          id="mobile-menu"
+          className="absolute left-0 top-full w-full border-t border-slate-200 bg-[#F4F7F9] px-5 py-5 shadow-sm lg:hidden"
+        >
+          <div className="max-h-[75vh] space-y-1 overflow-y-auto">
+
+            {navLinks.map((link) => (
+              <NavLink
+                key={link.path}
+                to={link.path}
+                end={link.path === "/"}
+                onClick={closeMenu}
+                className={({ isActive }) =>
+                  `block rounded-md px-4 py-3 text-sm ${
+                    isActive
+                      ? "bg-blue-100 font-semibold text-[#174D70]"
+                      : "text-slate-700"
+                  }`
+                }
+              >
+                {link.name}
+              </NavLink>
+            ))}
+
+            <div className="mt-4 border-t border-slate-200 pt-4">
+
+              {user ? (
+                <>
+                  <Link
+                    to="/profile"
+                    onClick={closeMenu}
+                    className="flex items-center gap-3 px-4 py-3 text-sm text-[#174D70]"
+                  >
+                    <FiUser size={18} />
+                    My Profile
+                  </Link>
+
+                  <button
+                    type="button"
+                    onClick={logOut}
+                    disabled={loggingOut}
+                    className="flex w-full items-center gap-3 px-4 py-3 text-sm text-red-600 disabled:opacity-50"
+                  >
+                    <FiLogOut size={18} />
+                    {loggingOut ? "Signing out..." : "Sign out"}
+                  </button>
+                </>
+              ) : (
+                <div className="grid grid-cols-2 gap-3">
+
+                  <Link
+                    to="/login"
+                    onClick={closeMenu}
+                    className="rounded-lg border border-[#174D70] py-3 text-center text-sm font-medium text-[#174D70]"
+                  >
+                    Sign in
+                  </Link>
+
+                  <Link
+                    to="/register"
+                    onClick={closeMenu}
+                    className="rounded-lg bg-[#174D70] py-3 text-center text-sm font-medium text-white"
+                  >
+                    Register
+                  </Link>
+
                 </div>
-                <NavLink
-                  onClick={handleClose}
-                  to="/profile"
-                  className="border px-4 py-1 rounded-xl bg-blue-600 text-white"
-                >
-                  See Profile
-                </NavLink>
-              </>
-            ) : (
-              <div>
-                <NavLink
-                  onClick={handleClose}
-                  to="/register"
-                  className="border px-4 py-1 rounded-xl bg-blue-600 text-white"
-                >
-                  Register
-                </NavLink>
-                <NavLink
-                  onClick={handleClose}
-                  to="/login"
-                  className="border px-4 py-1 rounded-xl bg-yellow-600 text-white"
-                >
-                  Login
-                </NavLink>
-              </div>
-            )}
+              )}
+
+            </div>
           </div>
         </div>
-      </div>
-    </nav>
+      )}
+    </header>
   );
 };
 

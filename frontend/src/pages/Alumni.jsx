@@ -84,7 +84,11 @@ const Alumni = () => {
   return (
     <div className="max-w-6xl mx-auto p-4">
 
-      <Swiper
+      {loading && <div className="grid gap-5 md:grid-cols-3" aria-label="Loading student reviews">{[1, 2, 3].map((item) => <div key={item} className="h-56 animate-pulse rounded-xl bg-slate-200" />)}</div>}
+
+      {!loading && review.length === 0 && <p className="py-8 text-center text-slate-500">No student reviews are available yet.</p>}
+
+      {!loading && review.length > 0 && <Swiper
         modules={[Navigation, Pagination]}
         spaceBetween={20}
         slidesPerView={3}
@@ -103,7 +107,7 @@ const Alumni = () => {
           </SwiperSlide>
         ))}
 
-      </Swiper>
+      </Swiper>}
 
     </div>
   );

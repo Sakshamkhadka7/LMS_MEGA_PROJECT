@@ -8,7 +8,7 @@ export default defineConfig({
     react(),
     tailwindcss(),
     visualizer({
-      open: true,          //  THIS is what opens browser
+      open: false,
       filename: 'stats.html', //  output file
       gzipSize: true,
       brotliSize: true,

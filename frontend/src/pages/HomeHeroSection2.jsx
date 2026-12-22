@@ -1,168 +1,94 @@
-import React from "react";
-import { motion } from "framer-motion";
-import { FaBookOpen } from "react-icons/fa";
-import { FaCode } from "react-icons/fa";
-import { FaHome } from "react-icons/fa";
-import { FaRocket } from "react-icons/fa6";
+
+import {
+  FiBookOpen,
+  FiCode,
+  FiUsers,
+  FiBriefcase,
+  FiArrowRight,
+} from "react-icons/fi";
+import { Link } from "react-router-dom";
+
+const benefits = [
+  {
+    icon: FiBookOpen,
+    title: "Practical learning",
+    description:
+      "Learn relevant technologies and practical concepts that help you prepare for today's IT industry.",
+  },
+  {
+    icon: FiCode,
+    title: "Real-world projects",
+    description:
+      "Apply your knowledge through practical projects and develop a portfolio that demonstrates your skills.",
+  },
+  {
+    icon: FiUsers,
+    title: "Instructor guidance",
+    description:
+      "Learn with guidance from instructors who help you understand concepts and overcome learning challenges.",
+  },
+  {
+    icon: FiBriefcase,
+    title: "Career preparation",
+    description:
+      "Develop technical knowledge, practical experience and the confidence to pursue career opportunities.",
+  },
+];
 
 const HomeHeroSection2 = () => {
-  
-  const cardVariants = {
-    hidden: {
-      opacity: 0,
-      y: 80,
-    },
-
-    visible: (index) => ({
-      opacity: 1,
-      y: 0,
-
-      transition: {
-        duration: 0.7,
-        delay: index * 0.2,
-      },
-    }),
-  };
-
   return (
-    <section className="flex flex-col space-y-10 overflow-hidden">
-      
-      {/* HEADING */}
-      <motion.div
-        initial={{ opacity: 0, y: -40 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.8 }}
-        viewport={{ once: true }}
-        className="mt-17"
-      >
-        <h1 className="text-4xl font-bold text-blue-600 text-center">
-          Why Chooses Our Institution for Learning
-        </h1>
-      </motion.div>
+    <section className="border-y border-slate-100 bg-slate-50 py-14 sm:py-20">
+      <div className="mx-auto max-w-7xl px-5 sm:px-8">
 
-      {/* CARDS */}
-      <div className="flex flex-col lg:flex-row justify-center items-center gap-10 p-14 space-y-4 lg:space-y-0">
-        
-        {/* CARD 1 */}
-        <motion.div
-          custom={0}
-          variants={cardVariants}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true }}
-          whileHover={{
-            scale: 1.05,
-            y: -10,
-          }}
-          className="space-y-5 p-7 rounded-xl shadow-2xl bg-white"
-        >
-          <motion.h1
-            whileHover={{ rotate: 10, scale: 1.2 }}
-            transition={{ type: "spring", stiffness: 300 }}
-          >
-            <FaBookOpen size={36} className="text-blue-600" />
-          </motion.h1>
-
-          <h1 className="font-bold text-xl">
-            Job-Oriented Curriculum
-          </h1>
-
-          <p>
-            Every course is built around what Nepal's top tech companies
-            actually hire for — not outdated textbook content
+        {/* Section heading */}
+        <div className="mx-auto mb-10 max-w-2xl text-center">
+          <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-blue-600">
+            Why choose us
           </p>
-        </motion.div>
 
-        {/* CARD 2 */}
-        <motion.div
-          custom={1}
-          variants={cardVariants}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true }}
-          whileHover={{
-            scale: 1.05,
-            y: -10,
-          }}
-          className="space-y-5 p-7 rounded-xl shadow-2xl bg-white"
-        >
-          <motion.h1
-            whileHover={{ rotate: -10, scale: 1.2 }}
-            transition={{ type: "spring", stiffness: 300 }}
-          >
-            <FaCode size={36} className="text-green-600" />
-          </motion.h1>
+          <h2 className="text-3xl font-bold tracking-tight text-[#0F2947] sm:text-4xl">
+            More than just a classroom
+          </h2>
 
-          <h1 className="font-bold text-xl">
-            Real-world Projects
-          </h1>
-
-          <p>
-            Build a portfolio with live projects that solve real problems —
-            the kind employers in Kathmandu want to see.
+          <p className="mt-4 text-sm leading-relaxed text-slate-600 sm:text-base">
+            Our approach combines practical learning, instructor
+            guidance and career-focused education to help you
+            develop meaningful skills.
           </p>
-        </motion.div>
+        </div>
 
-        {/* CARD 3 */}
-        <motion.div
-          custom={2}
-          variants={cardVariants}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true }}
-          whileHover={{
-            scale: 1.05,
-            y: -10,
-          }}
-          className="space-y-5 p-7 rounded-xl shadow-2xl bg-white"
-        >
-          <motion.h1
-            whileHover={{ rotate: 10, scale: 1.2 }}
-            transition={{ type: "spring", stiffness: 300 }}
+        {/* Benefits */}
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {benefits.map((benefit, index) => (
+            <article
+              key={benefit.title}
+              className={`rounded-xl border border-[var(--color-border)] bg-white p-6 transition-colors duration-200 hover:border-[var(--color-primary)] ${index === 0 ? "float-card" : ""}`}
+            >
+              <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-lg bg-[var(--color-accent)] text-[var(--color-primary)]">
+                <benefit.icon size={25} />
+              </div>
+
+              <h3 className="text-lg font-semibold leading-snug text-slate-900">
+                {benefit.title}
+              </h3>
+
+              <p className="mt-3 text-sm leading-7 text-slate-600">
+                {benefit.description}
+              </p>
+            </article>
+          ))}
+        </div>
+
+        {/* Learn more link */}
+        <div className="mt-9 text-center">
+          <Link
+            to="/aboutus"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-blue-600 transition-colors hover:text-blue-800"
           >
-            <FaHome size={36} className="text-orange-500" />
-          </motion.h1>
-
-          <h1 className="font-bold text-xl">
-            Internship placement
-          </h1>
-
-          <p>
-            Get matched with an internship in your field within weeks of
-            starting. Gain experience that makes your CV stand out.
-          </p>
-        </motion.div>
-
-        {/* CARD 4 */}
-        <motion.div
-          custom={3}
-          variants={cardVariants}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true }}
-          whileHover={{
-            scale: 1.05,
-            y: -10,
-          }}
-          className="space-y-5 p-7 rounded-xl shadow-2xl bg-white"
-        >
-          <motion.h1
-            whileHover={{ rotate: -10, scale: 1.2 }}
-            transition={{ type: "spring", stiffness: 300 }}
-          >
-            <FaRocket size={36} className="text-red-500" />
-          </motion.h1>
-
-          <h1 className="font-bold text-xl">
-            Job placement support
-          </h1>
-
-          <p>
-            Resume reviews, mock interviews, LinkedIn optimization, and
-            direct referrals to our 50+ hiring partners in Nepal.
-          </p>
-        </motion.div>
-
+            Learn more about us
+            <FiArrowRight size={17} />
+          </Link>
+        </div>
       </div>
     </section>
   );

@@ -10,27 +10,27 @@ const BlogDetail = () => {
 
   if (!state) {
     return (
-      <div className="min-h-screen flex items-center justify-center text-gray-500">
+      <div className="min-h-[60vh] flex items-center justify-center bg-[var(--color-background)] text-slate-600">
         Blog not found
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <main className="min-h-screen bg-[var(--color-background)] py-8">
 
       {/* 🔙 Back Button */}
       <div className="max-w-4xl mx-auto p-4">
         <button
           onClick={() => navigate(-1)}
-          className="flex items-center gap-2 text-sm text-blue-600 hover:underline"
+          className="flex items-center gap-2 text-sm text-[var(--color-primary)] hover:underline"
         >
           <FaArrowLeft /> Back to Blogs
         </button>
       </div>
 
       {/* 🔷 Blog Container */}
-      <div className="max-w-4xl mx-auto bg-white rounded-2xl shadow-sm overflow-hidden">
+      <article className="max-w-4xl mx-auto bg-white rounded-xl border border-[var(--color-border)] overflow-hidden">
 
         {/* 🔷 Image */}
         {state.image && (
@@ -47,12 +47,12 @@ const BlogDetail = () => {
         <div className="p-6 md:p-10">
 
           {/* Category */}
-          <span className="text-xs px-3 py-1 bg-blue-100 text-blue-600 rounded-full">
+          <span className="text-xs px-3 py-1 bg-[var(--color-accent)] text-[var(--color-primary)] rounded-full">
             {state.category || "General"}
           </span>
 
           {/* Title */}
-          <h1 className="text-3xl md:text-4xl font-bold text-gray-800 mt-4 leading-snug">
+          <h1 className="text-3xl md:text-4xl font-bold text-[var(--color-heading)] mt-4 leading-snug">
             {state.title}
           </h1>
 
@@ -71,11 +71,11 @@ const BlogDetail = () => {
             {state.content}
           </div>
         </div>
-      </div>
+      </article>
 
       {/* 🔷 Bottom Spacing */}
       <div className="h-10"></div>
-    </div>
+    </main>
   );
 };
 

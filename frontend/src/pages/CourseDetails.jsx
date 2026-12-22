@@ -1,180 +1,49 @@
-import React from "react";
+import { useState } from "react";
 import { FaArrowCircleRight } from "react-icons/fa";
 import { useLocation, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
-import { motion } from "framer-motion";
 import cloudinaryImage from "../utils/cloudinaryImage";
 
-// const API = "http://localhost:3001";
 const API = import.meta.env.VITE_API_URL;
-
 
 const CourseDetails = () => {
   const { state } = useLocation();
   const navigate = useNavigate();
+  const [ordering, setOrdering] = useState(false);
 
-  if (!state) return null;
+  if (!state) {
+    return <main className="min-h-[60vh] bg-[var(--color-background)] px-5 py-20 text-center"><h1 className="text-2xl font-semibold">Course not found</h1><button onClick={() => navigate("/courses")} className="mt-5 rounded-lg bg-[var(--color-primary)] px-5 py-3 font-semibold text-white">Browse courses</button></main>;
+  }
 
   const handleEnroll = async () => {
+    if (ordering) return;
     try {
-      const res = await fetch(`${API}/api/v1/order/createOrder`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({
-          course: [
-            {
-              coursesId: state._id,
-              quantity: 1,
-            },
-          ],
-        }),
-      });
-
+      setOrdering(true);
+      const res = await fetch(`${API}/api/v1/order/createOrder`, { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify({ course: [{ coursesId: state._id, quantity: 1 }] }) });
       const data = await res.json();
-
-      if (res.ok) {
-        toast.success("Order created successfully");
-
-        navigate("/payment", {
-          state: {
-            orderData: data.data,
-            total: state.fee,
-          },
-        });
-      } else {
-        toast.error(data.message || "Order failed");
-      }
+      if (!res.ok) throw new Error(data.message || "Order failed");
+      toast.success("Order created successfully");
+      navigate("/payment", { state: { orderData: data.data, total: state.fee } });
     } catch (error) {
-      toast.error("Something went wrong");
-    }
+      toast.error(error.message || "Something went wrong");
+    } finally { setOrdering(false); }
   };
 
-  const handleBookDemo = () => {
-    navigate("/demo", { state });
-  };
+  const information = [["Enrollment deadline", state.enrollmentDeadline ? new Date(state.enrollmentDeadline).toLocaleDateString() : "Contact us"], ["Price", `Rs. ${Number(state.fee).toLocaleString()}`], ["Level", state.level], ["Prerequisites", state.prerequisites || "No prerequisites"]];
 
-  return (
-    <div className="min-h-screen bg-gray-100 flex items-center justify-center p-6">
-
-      {/* MAIN CARD */}
-      <motion.div
-        initial={{ opacity: 0, y: 40, scale: 0.95 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        transition={{ duration: 0.6, ease: "easeOut" }}
-        className="w-full max-w-6xl bg-white rounded-3xl shadow-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-2"
-      >
-
-        {/* LEFT SIDE */}
-        <motion.div
-          initial={{ opacity: 0, x: -50 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: 0.2, duration: 0.6 }}
-          className="p-8 lg:p-10 flex flex-col justify-center"
-        >
-          {/* TITLE */}
-          <motion.h1
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.3 }}
-            className="text-3xl lg:text-4xl font-bold text-gray-800"
-          >
-            {state.title}
-          </motion.h1>
-
-          {/* DESCRIPTION */}
-          <motion.p
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.4 }}
-            className="text-gray-600 mt-4 leading-relaxed"
-          >
-            {state.description}
-          </motion.p>
-
-          {/* INFO GRID (stagger animation) */}
-          <motion.div
-            initial="hidden"
-            animate="show"
-            variants={{
-              hidden: {},
-              show: {
-                transition: {
-                  staggerChildren: 0.1,
-                },
-              },
-            }}
-            className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4"
-          >
-            {[
-              ["Enrollment Deadline", state.enrollmentDeadline],
-              ["Price", `Rs ${state.fee}`],
-              ["Level", state.level],
-              ["Prerequisites", state.prerequisites],
-            ].map(([label, value], i) => (
-              <motion.div
-                key={i}
-                variants={{
-                  hidden: { opacity: 0, y: 20 },
-                  show: { opacity: 1, y: 0 },
-                }}
-                whileHover={{ scale: 1.05 }}
-                className="bg-gray-50 p-4 rounded-xl border shadow-sm"
-              >
-                <p className="text-gray-500 text-sm">{label}</p>
-                <p className="font-semibold text-gray-800">{value}</p>
-              </motion.div>
-            ))}
-          </motion.div>
-
-          {/* BUTTONS */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.6 }}
-            className="mt-8 flex flex-col sm:flex-row gap-4"
-          >
-            <motion.button
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              onClick={handleEnroll}
-              className="w-full sm:w-auto bg-blue-600 text-white font-semibold py-3 px-8 rounded-xl shadow-md"
-            >
-              Enroll Now
-            </motion.button>
-
-            <motion.button
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              onClick={handleBookDemo}
-              className="w-full sm:w-auto flex items-center justify-center gap-2 bg-purple-600 text-white font-semibold py-3 px-6 rounded-xl shadow-md"
-            >
-              Book a Demo <FaArrowCircleRight />
-            </motion.button>
-          </motion.div>
-        </motion.div>
-
-        {/* RIGHT SIDE IMAGE */}
-        <motion.div
-          initial={{ opacity: 0, x: 50 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: 0.3, duration: 0.6 }}
-          className="bg-gray-50 flex items-center justify-center p-6"
-        >
-          <motion.img
-            whileHover={{ scale: 1.05, rotate: 1 }}
-            transition={{ type: "spring", stiffness: 120 }}
-            src={cloudinaryImage(state.thumbnail, 900)}
-            alt={state.title}
-            className="w-full max-w-md rounded-2xl shadow-lg"
-            fetchPriority="high"
-            decoding="async"
-          />
-        </motion.div>
-
-      </motion.div>
-    </div>
-  );
+  return <main className="min-h-screen bg-[var(--color-background)] px-5 py-12 sm:px-8">
+    <article className="mx-auto grid max-w-6xl overflow-hidden rounded-2xl border border-[var(--color-border)] bg-white lg:grid-cols-2">
+      <div className="flex flex-col justify-center p-7 sm:p-10">
+        <p className="text-sm font-semibold text-[var(--color-primary)]">Course details</p>
+        <h1 className="mt-3 text-3xl font-bold text-[var(--color-heading)] lg:text-4xl">{state.title}</h1>
+        <p className="mt-4 leading-7 text-slate-600">{state.description}</p>
+        <dl className="mt-7 grid gap-4 sm:grid-cols-2">{information.map(([label, value]) => <div key={label} className="rounded-lg border border-[var(--color-border)] bg-[var(--color-background)] p-4"><dt className="text-sm text-slate-500">{label}</dt><dd className="mt-1 font-semibold text-[var(--color-heading)]">{value}</dd></div>)}</dl>
+        {state.syllabus?.length > 0 && <div className="mt-7"><h2 className="text-xl font-semibold">What you will learn</h2><ul className="mt-3 space-y-2 text-sm text-slate-600">{state.syllabus.map((item) => <li key={item}>• {item}</li>)}</ul></div>}
+        <div className="mt-8 flex flex-col gap-3 sm:flex-row"><button onClick={handleEnroll} disabled={ordering} className="rounded-lg bg-[var(--color-primary)] px-7 py-3 font-semibold text-white hover:bg-[var(--color-primary-hover)] disabled:cursor-not-allowed disabled:opacity-60">{ordering ? "Creating order..." : "Enroll now"}</button><button onClick={() => navigate("/demo", { state })} className="flex items-center justify-center gap-2 rounded-lg border border-[var(--color-primary)] px-6 py-3 font-semibold text-[var(--color-primary)] hover:bg-[var(--color-accent)]">Book a demo <FaArrowCircleRight /></button></div>
+      </div>
+      <div className="flex items-center justify-center bg-[var(--color-accent)] p-6 sm:p-10"><img src={cloudinaryImage(state.thumbnail, 900)} alt={state.title} className="aspect-[4/3] w-full max-w-lg rounded-xl object-cover" fetchPriority="high" decoding="async" /></div>
+    </article>
+  </main>;
 };
 
 export default CourseDetails;

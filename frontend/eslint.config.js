@@ -24,6 +24,8 @@ export default defineConfig([
     },
     rules: {
       'no-unused-vars': ['error', { varsIgnorePattern: '^[A-Z_]' }],
+      // Context providers intentionally export both the context and component.
+      'react-refresh/only-export-components': 'off',
     },
   },
 ])

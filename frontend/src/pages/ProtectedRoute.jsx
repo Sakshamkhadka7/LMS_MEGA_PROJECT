@@ -17,7 +17,7 @@ function ProtectedRoute({ comp }) {
   if (loading) {
     return (
       <div className="min-h-screen flex justify-center items-center">
-        <Suspense fallback={<div>Loading...</div>}>
+        <Suspense fallback={null}>
           <Loading />
         </Suspense>
       </div>

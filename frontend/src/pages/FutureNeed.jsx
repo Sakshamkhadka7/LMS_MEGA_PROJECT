@@ -6,6 +6,8 @@ import { useContext } from "react";
 import { CartContext } from "../context/AddToCart";
 import { UserContext } from "../context/UserProvider";
 
+const API = import.meta.env.VITE_API_URL;
+
 
 const Courses = () => {
   const [courses, setCourses] = useState([]);
@@ -23,7 +25,7 @@ const Courses = () => {
   const getCourses = async () => {
     try {
       let res = await fetch(
-        "http://localhost:3001/api/v1/course/getAllCourses",
+        `${API}/api/v1/course/getAllCourses`,
         {
           method: "GET",
           headers: {
@@ -43,7 +45,7 @@ const Courses = () => {
   };
 
   useEffect(() => {
-    getCourses();
+    queueMicrotask(getCourses);
   }, []);
 
   const filteredCourses = useMemo(() => {
